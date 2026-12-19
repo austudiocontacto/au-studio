@@ -1,0 +1,273 @@
+---
+// Panel de control de invitados (demo): resumen y estadísticas, lista con envío por WhatsApp,
+// mensajes, asignación de mesas con mapa y registro de llegadas con el QR del pase.
+import Base from '../../../../layouts/Base.astro';
+import { invitaciones, type Invitacion } from '../../../../data/invitaciones';
+
+export function getStaticPaths() {
+  return invitaciones.map((inv) => ({ params: { tipo: inv.slug }, props: { inv } }));
+}
+interface Props { inv: Invitacion }
+const { inv } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const invitacionUrl = `${base}/invitacion-digital/demo/${inv.slug}/`;
+const datos = {
+  slug: inv.slug, encabezado: inv.encabezado, nombres: inv.nombres, fechaTexto: inv.fechaTexto, fecha: inv.fecha,
+  mesas: inv.mesas, cupoMesa: inv.cupoMesa, invitados: inv.invitados, invitacionUrl,
+  panelUrl: `${base}/invitacion-digital/demo/${inv.slug}/panel/`,
+};
+const otros = invitaciones.filter((i) => i.slug !== inv.slug);
+---
+<Base title={`Panel de invitados: ${inv.nombres} | Demo AU Studio`} description="Demo del panel de control de invitados de AU Studio: confirmaciones, mensajes, mesas, pases con QR y estadísticas." noindex>
+  <div class="pn">
+    <header class="pn-top">
+      <div class="pn-wrap pn-top-in">
+        <a class="pn-brand" href={`${base}/invitacion-digital/`} aria-label="AU Studio, invitación digital">
+          <img src={`${base}/brand/imagotipo.png`} alt="AU Studio" width="720" height="224" />
+        </a>
+        <div class="pn-ev">
+          <p class="pn-ev-k">Panel de invitados <span class="pn-demo">Demo</span></p>
+          <h1 class="pn-ev-t">{inv.encabezado}: {inv.nombres}</h1>
+          <p class="pn-ev-f">{inv.fechaTexto}</p>
+        </div>
+        <div class="pn-top-act">
+          <a class="pn-btn" href={invitacionUrl}>Ver invitación</a>
+          <button class="pn-btn pn-btn--ghost" type="button" data-reset>Restablecer demo</button>
+        </div>
+      </div>
+      <nav class="pn-wrap pn-tabs" role="tablist" aria-label="Secciones del panel">
+        <button role="tab" type="button" aria-selected="true" data-tab="resumen">Resumen</button>
+        <button role="tab" type="button" aria-selected="false" data-tab="invitados">Invitados <span data-count="invitados"></span></button>
+        <button role="tab" type="button" aria-selected="false" data-tab="mensajes">Mensajes <span data-count="mensajes"></span></button>
+        <button role="tab" type="button" aria-selected="false" data-tab="mesas">Mesas</button>
+      </nav>
+    </header>
+
+    <main class="pn-wrap pn-main">
+      <!-- RESUMEN -->
+      <section role="tabpanel" data-panel="resumen" aria-label="Resumen">
+        <div class="kpis" data-kpis></div>
+        <div class="pn-row">
+          <article class="card card--avance">
+            <h2 class="card-t">Avance de confirmación</h2>
+            <div class="donut-wrap" data-donut></div>
+          </article>
+          <article class="card card--tend">
+            <h2 class="card-t">Confirmaciones de los últimos 14 días</h2>
+            <div data-tendencia></div>
+          </article>
+        </div>
+        <div class="pn-row">
+          <article class="card">
+            <h2 class="card-t">Actividad reciente</h2>
+            <ul class="act" data-actividad role="list"></ul>
+          </article>
+          <article class="card">
+            <h2 class="card-t">Pendientes por atender</h2>
+            <ul class="pend" data-pendientes role="list"></ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- INVITADOS -->
+      <section role="tabpanel" data-panel="invitados" aria-label="Invitados" hidden>
+        <div class="tools">
+          <input class="pn-input" type="search" placeholder="Buscar invitado" aria-label="Buscar invitado" data-buscar />
+          <div class="segs" role="group" aria-label="Filtrar por estado" data-filtros>
+            <button type="button" aria-pressed="true" data-f="todos">Todos</button>
+            <button type="button" aria-pressed="false" data-f="confirmado">Confirmados</button>
+            <button type="button" aria-pressed="false" data-f="pendiente">Sin respuesta</button>
+            <button type="button" aria-pressed="false" data-f="no">No asistirán</button>
+          </div>
+          <button class="pn-btn pn-btn--ghost" type="button" data-csv>Exportar lista</button>
+        </div>
+        <form class="add" data-add>
+          <input class="pn-input" name="nombre" placeholder="Nombre o familia" aria-label="Nombre del nuevo invitado" required maxlength="60" />
+          <label class="add-p"><span>Pases</span><input class="pn-input" name="pases" type="number" min="1" max="12" value="2" inputmode="numeric" /></label>
+          <button class="pn-btn" type="submit">Agregar invitado</button>
+        </form>
+        <div class="tabla-wrap">
+          <table class="tabla">
+            <thead><tr><th>Invitado</th><th>Pases</th><th>Estado</th><th>Mesa</th><th><span class="sr-only">Acciones</span></th></tr></thead>
+            <tbody data-tabla></tbody>
+          </table>
+          <p class="vacio" data-vacio hidden>No hay invitados con ese filtro.</p>
+        </div>
+      </section>
+
+      <!-- MENSAJES -->
+      <section role="tabpanel" data-panel="mensajes" aria-label="Mensajes" hidden>
+        <ul class="msgs" data-mensajes role="list"></ul>
+      </section>
+
+      <!-- MESAS -->
+      <section role="tabpanel" data-panel="mesas" aria-label="Mesas" hidden>
+        <div class="sin-mesa card">
+          <h2 class="card-t">Confirmados sin mesa</h2>
+          <p class="pn-muted" data-sin-mesa-help>Toca un invitado y luego la mesa donde quieres sentarlo.</p>
+          <ul class="chips-g" data-sin-mesa role="list"></ul>
+        </div>
+        <div class="mapa" data-mapa></div>
+      </section>
+
+      <aside class="otros">
+        <p class="pn-muted">Otros demos:</p>
+        {otros.map((o) => <a href={`${base}/invitacion-digital/demo/${o.slug}/panel/`}>{o.tipo}</a>)}
+      </aside>
+    </main>
+
+    <dialog class="modal" data-modal aria-labelledby="modal-t">
+      <form method="dialog" class="modal-x"><button aria-label="Cerrar">×</button></form>
+      <div data-modal-body></div>
+    </dialog>
+    <div class="toast" role="status" aria-live="polite" data-toast></div>
+  </div>
+
+  <script type="application/json" id="panel-data" set:html={JSON.stringify(datos)} />
+  <script>
+    import '../../../../scripts/panel';
+  </script>
+</Base>
+
+<style>
+  .pn { min-height: 100vh; background: var(--negro); color: var(--blanco); }
+  .pn-wrap { width: min(100% - 2rem, 72rem); margin-inline: auto; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .inv [hidden], .pn [hidden] { display: none !important; }
+  .pn-muted { color: var(--texto-3); font-size: 0.875rem; }
+
+  .pn-top { position: sticky; top: 0; z-index: 20; background: rgba(11, 11, 13, 0.86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+  .pn-top-in { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; padding-block: 1rem 0.75rem; }
+  .pn-brand img { height: 2.4rem; width: auto; display: block; }
+  .pn-ev { flex: 1 1 16rem; min-width: 0; }
+  .pn-ev-k { font-size: 0.8125rem; color: var(--texto-2); display: flex; align-items: center; gap: 0.5rem; }
+  .pn-demo { padding: 0.05rem 0.5rem; border-radius: 999px; background: var(--rojo-boton); color: #fff; font-size: 0.6875rem; font-weight: 600; }
+  .pn-ev-t { font-family: var(--display); font-weight: 400; font-size: clamp(1.6rem, 3vw, 2.1rem); line-height: 1; letter-spacing: 0.02em; margin-top: 0.2rem; }
+  .pn-ev-f { font-size: 0.8125rem; color: var(--texto-3); }
+  .pn-top-act { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+  .pn-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 2.5rem; padding: 0.55rem 1rem; border-radius: 999px; border: 1px solid var(--blanco); background: var(--blanco); color: var(--negro); font: 600 0.875rem/1 var(--sans); text-decoration: none; cursor: pointer; white-space: nowrap; transition: transform 0.15s ease, background-color 0.2s ease; }
+  .pn-btn:active { transform: scale(0.97); }
+  .pn-btn--ghost { background: transparent; color: var(--blanco); border-color: var(--line-strong); }
+  .pn-btn--ghost:hover { border-color: var(--blanco); }
+  .pn-btn--red { background: var(--rojo-boton); border-color: var(--rojo-boton); color: #fff; }
+
+  .pn-tabs { display: flex; gap: 0.25rem; overflow-x: auto; scrollbar-width: none; }
+  .pn-tabs button { flex: none; padding: 0.7rem 0.9rem; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--texto-2); font: 500 0.9375rem var(--sans); cursor: pointer; }
+  .pn-tabs button[aria-selected='true'] { color: var(--blanco); border-bottom-color: var(--rojo); }
+  .pn-tabs span { font-size: 0.75rem; color: var(--texto-3); font-variant-numeric: tabular-nums; }
+
+  .pn-main { padding-block: 1.5rem 4rem; display: grid; gap: 1rem; }
+  section[role='tabpanel'] { display: grid; gap: 1rem; }
+  section[role='tabpanel'][hidden] { display: none; }
+  .card { padding: 1.25rem; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--superficie); min-width: 0; }
+  .card-t { font: 600 0.9375rem/1.3 var(--sans); margin-bottom: 1rem; }
+  .pn-row { display: grid; grid-template-columns: 1fr 1.6fr; gap: 1rem; }
+  .pn-row + .pn-row { grid-template-columns: 1fr 1fr; }
+
+  .kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.75rem; }
+  .kpis :global(.kpi) { padding: 1rem; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--superficie); display: grid; gap: 0.35rem; }
+  .kpis :global(.kpi-n) { font-family: var(--display); font-size: 2.6rem; line-height: 0.9; font-variant-numeric: lining-nums tabular-nums; }
+  .kpis :global(.kpi-l) { font-size: 0.8125rem; color: var(--texto-2); }
+  .kpis :global(.kpi--ok .kpi-n) { color: var(--polvo); }
+  .kpis :global(.kpi--warn .kpi-n) { color: #f2b8a2; }
+
+  .donut-wrap { display: grid; justify-items: center; gap: 0.75rem; }
+  .donut-wrap :global(svg) { width: 11rem; height: 11rem; }
+  .donut-wrap :global(.donut-leg) { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem 1rem; font-size: 0.8125rem; color: var(--texto-2); }
+  .donut-wrap :global(.donut-leg i) { display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 50%; margin-right: 0.35rem; vertical-align: 0; }
+  [data-tendencia] :global(svg) { width: 100%; height: auto; display: block; }
+
+  .act, .pend, .msgs, .chips-g { list-style: none; margin: 0; padding: 0; }
+  .act :global(li) { display: grid; grid-template-columns: auto 1fr auto; gap: 0.75rem; align-items: center; padding: 0.6rem 0; border-bottom: 1px solid var(--line); font-size: 0.9375rem; }
+  .act :global(li:last-child), .pend :global(li:last-child) { border-bottom: 0; }
+  .act :global(.dot) { width: 0.55rem; height: 0.55rem; border-radius: 50%; }
+  .act :global(time), .msgs :global(time) { font-size: 0.75rem; color: var(--texto-3); white-space: nowrap; }
+  .pend :global(li) { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.7rem 0; border-bottom: 1px solid var(--line); font-size: 0.9375rem; }
+  .pend :global(button) { flex: none; }
+
+  .tools { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+  .pn-input { min-height: 2.6rem; padding: 0.55rem 0.9rem; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--superficie); color: var(--blanco); font: 400 0.9375rem var(--sans); }
+  .tools .pn-input { flex: 1 1 14rem; }
+  .segs { display: flex; gap: 0.25rem; padding: 0.25rem; border-radius: 999px; border: 1px solid var(--line-strong); overflow-x: auto; scrollbar-width: none; }
+  .segs button { flex: none; padding: 0.45rem 0.8rem; border-radius: 999px; border: 0; background: none; color: var(--texto-2); font: 500 0.8125rem var(--sans); cursor: pointer; }
+  .segs button[aria-pressed='true'] { background: var(--blanco); color: var(--negro); }
+  .add { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; padding: 0.75rem; border: 1px dashed var(--line-strong); border-radius: 12px; }
+  .add > .pn-input { flex: 1 1 14rem; }
+  .add-p { display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; color: var(--texto-2); }
+  .add-p .pn-input { width: 4.5rem; }
+
+  .tabla-wrap { border: 1px solid var(--line-strong); border-radius: 14px; overflow: hidden; background: var(--superficie); }
+  .tabla { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+  .tabla th { text-align: left; font-weight: 500; font-size: 0.8125rem; color: var(--texto-3); padding: 0.75rem 1rem; border-bottom: 1px solid var(--line-strong); }
+  .tabla :global(td) { padding: 0.7rem 1rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .tabla :global(tr:last-child td) { border-bottom: 0; }
+  .tabla :global(.g-n) { font-weight: 500; }
+  .tabla :global(.g-sub) { display: block; font-size: 0.75rem; color: var(--texto-3); margin-top: 0.1rem; }
+  .tabla :global(.num) { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tabla :global(select) { min-height: 2.2rem; padding: 0.3rem 0.5rem; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--negro); color: var(--blanco); font: inherit; font-size: 0.875rem; }
+  .tabla :global(.acts) { display: flex; gap: 0.35rem; justify-content: flex-end; }
+  .tabla :global(.ico) { width: 2.2rem; height: 2.2rem; display: grid; place-items: center; border-radius: 8px; border: 1px solid var(--line-strong); background: none; color: var(--texto-2); cursor: pointer; }
+  .tabla :global(.ico:hover) { color: var(--blanco); border-color: var(--blanco); }
+  .tabla :global(.ico svg) { width: 1.1rem; height: 1.1rem; }
+  :global(.estado) { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
+  :global(.estado--confirmado) { background: rgba(191, 221, 240, 0.14); color: var(--polvo); }
+  :global(.estado--pendiente) { background: rgba(244, 246, 248, 0.08); color: var(--texto-2); }
+  :global(.estado--no) { background: rgba(230, 41, 31, 0.14); color: #f4a29c; }
+  :global(.estado--llego) { background: rgba(120, 200, 150, 0.16); color: #9fdcb6; }
+  .vacio { padding: 2rem; text-align: center; color: var(--texto-3); }
+
+  .msgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 0.75rem; }
+  .msgs :global(li) { padding: 1.1rem 1.2rem; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--superficie); display: grid; gap: 0.5rem; align-content: start; }
+  .msgs :global(blockquote) { margin: 0; font-size: 1rem; line-height: 1.5; }
+  .msgs :global(.m-h) { display: flex; justify-content: space-between; gap: 0.75rem; font-weight: 600; font-size: 0.875rem; }
+
+  .chips-g { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+  .chips-g :global(button) { padding: 0.45rem 0.8rem; border-radius: 999px; border: 1px solid var(--line-strong); background: none; color: var(--blanco); font: 500 0.8125rem var(--sans); cursor: pointer; }
+  .chips-g :global(button[aria-pressed='true']) { background: var(--rojo-boton); border-color: var(--rojo-boton); }
+  .mapa { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0.75rem; }
+  .mapa :global(.mesa) { padding: 1rem; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--superficie); display: grid; gap: 0.75rem; justify-items: center; text-align: center; cursor: pointer; transition: border-color 0.2s ease, transform 0.15s ease; font: inherit; color: inherit; }
+  .mapa :global(.mesa:hover) { border-color: var(--texto-2); }
+  .mapa :global(.mesa.is-target) { border-color: var(--rojo); }
+  .mapa :global(.mesa:active) { transform: scale(0.98); }
+  .mapa :global(.mesa svg) { width: 7.5rem; height: 7.5rem; }
+  .mapa :global(.mesa-t) { font-weight: 600; }
+  .mapa :global(.mesa-c) { font-size: 0.8125rem; color: var(--texto-2); font-variant-numeric: tabular-nums; }
+  .mapa :global(.mesa ul) { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; width: 100%; }
+  .mapa :global(.mesa li) { display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; font-size: 0.8125rem; color: var(--texto-2); text-align: left; }
+  .mapa :global(.quitar) { border: 0; background: none; color: var(--texto-3); cursor: pointer; font-size: 1rem; line-height: 1; padding: 0.2rem 0.35rem; border-radius: 6px; }
+  .mapa :global(.quitar:hover) { color: var(--blanco); background: rgba(244, 246, 248, 0.08); }
+
+  .otros { display: flex; gap: 0.75rem; align-items: center; margin-top: 1.5rem; font-size: 0.875rem; }
+  .otros a { color: var(--polvo); }
+
+  .modal { width: min(100% - 2rem, 24rem); padding: 1.75rem 1.5rem 1.5rem; border: 1px solid var(--line-strong); border-radius: 18px; background: var(--superficie); color: var(--blanco); }
+  .modal::backdrop { background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px); }
+  .modal-x { position: absolute; top: 0.6rem; right: 0.6rem; }
+  .modal-x button { width: 2.25rem; height: 2.25rem; border-radius: 50%; border: 0; background: rgba(244, 246, 248, 0.08); color: var(--blanco); font-size: 1.25rem; cursor: pointer; }
+  .modal :global(.pase-m) { display: grid; justify-items: center; gap: 0.5rem; text-align: center; }
+  .modal :global(.pase-m .qr) { width: 12rem; padding: 0.75rem; background: #fff; border-radius: 12px; }
+  .modal :global(.pase-m .qr svg) { display: block; width: 100%; height: auto; }
+  .modal :global(.pase-m h2) { font-family: var(--display); font-weight: 400; font-size: 2rem; line-height: 1; }
+  .modal :global(.pase-m .acts-m) { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 0.75rem; }
+
+  .toast { position: fixed; left: 50%; bottom: 1.25rem; transform: translate(-50%, 1rem); opacity: 0; pointer-events: none; padding: 0.8rem 1.1rem; border-radius: 12px; background: var(--blanco); color: var(--negro); font-weight: 500; font-size: 0.9375rem; box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.6); transition: opacity 0.25s ease, transform 0.25s ease; max-width: calc(100% - 2rem); z-index: 60; }
+  .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 960px) {
+    .kpis { grid-template-columns: repeat(3, 1fr); }
+    .pn-row, .pn-row + .pn-row { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .pn-brand { display: none; }
+    .pn-top { position: static; }
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .tabla thead { display: none; }
+    .tabla :global(tr) { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem 0.75rem; padding: 0.85rem 1rem; border-bottom: 1px solid var(--line); }
+    .tabla :global(td) { padding: 0; border: 0; }
+    .tabla :global(td.c-n) { grid-column: 1 / -1; }
+    .tabla :global(td.c-acts) { grid-column: 1 / -1; }
+    .tabla :global(.acts) { justify-content: flex-start; }
+  }
+  @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+</style>

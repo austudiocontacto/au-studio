@@ -222,7 +222,7 @@ export const complementos = [
     slug: 'invitacion-digital',
     icono: 'invitacion',
     nombre: 'Invitación digital',
-    resumen: 'Una invitación que tus invitados abren desde su celular, con los datos de tu evento, la ubicación y la confirmación de asistencia.',
+    resumen: 'Invitación personalizada para cada invitado, con confirmación en un clic, pase con QR y un panel para controlar asistencia, mensajes y mesas.',
   },
   {
     slug: 'fotos-de-invitados',

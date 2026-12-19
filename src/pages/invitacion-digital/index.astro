@@ -1,0 +1,91 @@
+---
+import '@fontsource/cormorant-garamond/500-italic.css';
+import ComplementoPagina from '../../components/ComplementoPagina.astro';
+import { invitaciones } from '../../data/invitaciones';
+import { fotoUrl } from '../../data/albumes';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<ComplementoPagina
+  titulo="Invitación digital para bodas, XV años y bautizos"
+  descripcion="Invitación digital para tu evento: datos, ubicación, confirmación de asistencia por WhatsApp y tus fotos, en un enlace que tus invitados abren desde el celular. AU Studio, Zapopan."
+  nombre="Invitación digital"
+  lead="Invitaciones, confirmaciones, pases y mesas en un solo lugar. Tus invitados abren su invitación desde el celular y confirman en un clic; tú lo ves todo en tu panel."
+  foto={{ slug: 'xv-osiris', n: 20, alt: 'Quinceañera con vestido rosa y ramo de flores en una iglesia' }}
+  funciones={[
+    { icono: 'invitacion', titulo: 'Invitación personalizada', texto: 'Cada invitado recibe su propio enlace con su nombre y los lugares que tiene reservados.' },
+    { icono: 'conversacion', titulo: 'Envío por WhatsApp', texto: 'Mandas cada invitación desde el panel con un toque, con el mensaje ya escrito.' },
+    { icono: 'fecha', titulo: 'Confirmaciones en tiempo real', texto: 'Tus invitados confirman en un clic y ves al momento quién viene y cuántos son.' },
+    { icono: 'qr', titulo: 'Pase con QR', texto: 'Al confirmar, cada invitado recibe su pase; en la entrada se escanea y queda registrada su llegada.' },
+    { icono: 'propuesta', titulo: 'Mesas y mapa del salón', texto: 'Asignas mesas y ves cuántos lugares quedan libres en cada una.' },
+    { icono: 'fotos', titulo: 'Mensajes y estadísticas', texto: 'Lees los mensajes de tus invitados y sigues el avance de confirmaciones con gráficas.' },
+  ]}
+  pasos={[
+    { titulo: 'Nos cuentas tu evento', texto: 'Datos, lugares, horarios y el estilo que te gusta.' },
+    { titulo: 'Diseñamos tu invitación', texto: 'Con tus colores y, si tienes sesión previa, con tus fotos.' },
+    { titulo: 'La revisas', texto: 'Ajustamos textos y detalles hasta que quede como la imaginas.' },
+    { titulo: 'La compartes', texto: 'Recibes tu enlace listo para mandar a tus invitados.' },
+  ]}
+  nota="Además: cuenta regresiva, ubicación con mapa, programa del evento, código de vestimenta, mesa de regalos y galería con tus fotos. El diseño se adapta a tu evento."
+>
+  <section slot="despues" class="section demos" aria-labelledby="demos-t">
+    <div class="wrap">
+      <h2 id="demos-t" class="h2" data-split>Pruébala tú mismo</h2>
+      <p class="lead demos-lead" data-rise>Abre una invitación de muestra, confirma como si fueras un invitado y luego entra al panel: verás tu respuesta, tu mensaje y tu pase.</p>
+      <ul class="demos-grid" role="list">
+        {invitaciones.map((d) => (
+          <li class="demo" data-rise>
+            <a class="demo-foto" href={`${base}/invitacion-digital/demo/${d.slug}/`}>
+              <img class="fade-img" src={fotoUrl(d.album, d.portada, 'sm')} alt="" loading="lazy" decoding="async" />
+              <span class="demo-tipo">{d.tipo}</span>
+              <span class="demo-n">{d.nombres}</span>
+            </a>
+            <div class="demo-acts">
+              <a class="btn" href={`${base}/invitacion-digital/demo/${d.slug}/`}>Ver invitación</a>
+              <a class="btn btn--ghost" href={`${base}/invitacion-digital/demo/${d.slug}/panel/`}>Ver panel</a>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <div slot="muestra" class="inv" aria-hidden="true">
+    <div class="inv-screen">
+      <p class="inv-kicker">Mis XV años</p>
+      <p class="inv-name">Valeria</p>
+      <p class="inv-date">Sábado 14 de marzo</p>
+      <div class="inv-count">
+        <span><b>86</b>días</span><span><b>12</b>horas</span><span><b>40</b>min</span>
+      </div>
+      <p class="inv-btn">Confirmar asistencia</p>
+      <p class="inv-map">Ver ubicación</p>
+    </div>
+  </div>
+</ComplementoPagina>
+
+<style>
+  .demos-lead { max-width: 40rem; margin-top: 1rem; }
+  .demos-grid { list-style: none; margin: clamp(2rem, 4vw, 3rem) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1rem, 2vw, 1.5rem); }
+  .demo { display: grid; gap: 0.75rem; }
+  .demo-foto { position: relative; display: grid; align-content: end; aspect-ratio: 3 / 4; border-radius: 10px; overflow: hidden; padding: 1.25rem; color: #fff; text-decoration: none; }
+  .demo-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s var(--ease), opacity 0.5s var(--ease); }
+  .demo-foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(0, 0, 0, 0.65)); }
+  .demo-tipo, .demo-n { position: relative; z-index: 1; }
+  .demo-tipo { font-size: 0.8125rem; color: var(--texto-2); }
+  .demo-n { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 500; font-size: clamp(1.8rem, 3vw, 2.4rem); line-height: 1.05; }
+  .demo-acts { display: flex; gap: 0.5rem; }
+  .demo-acts .btn { flex: 1; padding-inline: 0.75rem; }
+  @media (hover: hover) { .demo-foto:hover img { transform: scale(1.04); } }
+  @media (max-width: 860px) { .demos-grid { grid-template-columns: 1fr; max-width: 26rem; } .demo-foto { aspect-ratio: 4 / 3; } }
+
+  .inv { padding: 0.55rem; border-radius: 1.6rem; background: #1b1c21; border: 1px solid rgba(244, 246, 248, 0.16); box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.7); }
+  .inv-screen { display: grid; justify-items: center; gap: 0.5rem; padding: 1.6rem 1rem 1.25rem; border-radius: 1.15rem; background: linear-gradient(180deg, #f4f6f8, #dfeaf2); color: var(--negro); text-align: center; }
+  .inv-kicker { font-size: 0.6875rem; letter-spacing: 0.04em; color: #5b6670; }
+  .inv-name { font-family: var(--display); font-size: 2.6rem; line-height: 0.9; letter-spacing: 0.02em; }
+  .inv-date { font-size: 0.75rem; font-weight: 600; }
+  .inv-count { display: flex; gap: 0.4rem; margin: 0.35rem 0 0.2rem; }
+  .inv-count span { display: grid; min-width: 2.6rem; padding: 0.35rem 0.2rem; border-radius: 0.5rem; background: rgba(11, 11, 13, 0.06); font-size: 0.5625rem; color: #5b6670; }
+  .inv-count b { font-family: var(--display); font-weight: 400; font-size: 1.15rem; line-height: 1; color: var(--negro); }
+  .inv-btn { width: 100%; padding: 0.55rem; border-radius: 999px; background: var(--rojo-boton); color: #fff; font-size: 0.6875rem; font-weight: 600; }
+  .inv-map { font-size: 0.6875rem; text-decoration: underline; text-underline-offset: 2px; }
+</style>
