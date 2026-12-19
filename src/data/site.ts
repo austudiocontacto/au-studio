@@ -168,3 +168,13 @@ export const proceso = [
   { paso: 'Entregamos', texto: 'Organizamos materiales y entregables listos para usarse.' },
   { paso: 'Evolucionamos', texto: 'Acompañamos continuidad, mejoras o expansión cuando aplica.' },
 ];
+
+// Preguntas frecuentes (FAQ base oficial, Fase 4 y 5 del Documento Maestro)
+export const faq = [
+  { q: '¿Los paquetes tienen precios fijos?', a: 'No necesariamente. Cada paquete funciona como ruta base; la inversión depende del alcance, la complejidad, los tiempos y los entregables. Los paquetes de fotografía y video para eventos sí tienen precio publicado.' },
+  { q: '¿Puedo contratar solo una parte?', a: 'Sí. Los paquetes orientan, no limitan. Si tu necesidad es puntual, estructuramos una propuesta específica.' },
+  { q: '¿Puedo combinar paquetes?', a: 'Sí. Muchas soluciones funcionan mejor integrando más de una ruta, cuando el proyecto lo requiere.' },
+  { q: '¿Cómo sé qué paquete me conviene?', a: 'Iniciando el Diagnóstico de Proyecto. Con tus respuestas te recomendamos la ruta que mejor se ajusta a lo que quieres lograr.' },
+  { q: '¿Se pueden desarrollar por etapas?', a: 'Sí. Podemos priorizar una fase inicial y preparar la evolución posterior de tu marca o proyecto.' },
+  { q: '¿Qué pasa si no encuentro exactamente lo que necesito?', a: 'Elige “No sé exactamente qué necesito” en el diagnóstico o escríbenos directamente por WhatsApp; te ayudamos a definirlo.' },
+];

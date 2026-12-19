@@ -1,0 +1,68 @@
+---
+import { contacto } from '../data/site';
+
+const texto = encodeURIComponent('Hola AU Studio, me gustaría información sobre sus servicios.');
+const href = `https://wa.me/${contacto.whatsapp}?text=${texto}`;
+---
+<a
+  class="wa-fab"
+  href={href}
+  target="_blank"
+  rel="noopener"
+  aria-label={`Escribir por WhatsApp al ${contacto.whatsappVisible}`}
+  data-wa-fab
+>
+  <svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor">
+    <path d="M16.04 3C8.86 3 3.03 8.82 3.03 16c0 2.3.6 4.53 1.74 6.5L3 29l6.68-1.75A12.96 12.96 0 0 0 16.04 29C23.2 29 29 23.18 29 16S23.2 3 16.04 3Zm0 23.7c-2.02 0-4-.54-5.72-1.57l-.41-.24-3.97 1.04 1.06-3.86-.27-.4A10.66 10.66 0 0 1 5.35 16c0-5.9 4.8-10.7 10.69-10.7 5.88 0 10.66 4.8 10.66 10.7 0 5.9-4.78 10.7-10.66 10.7Zm5.86-8.01c-.32-.16-1.9-.94-2.2-1.04-.29-.11-.5-.16-.72.16-.21.32-.83 1.04-1.01 1.26-.19.21-.37.24-.7.08-.32-.16-1.36-.5-2.59-1.6a9.7 9.7 0 0 1-1.79-2.23c-.19-.32-.02-.5.14-.66.15-.14.32-.37.48-.56.16-.18.21-.32.32-.53.1-.21.05-.4-.03-.56-.08-.16-.72-1.74-.99-2.38-.26-.63-.52-.54-.72-.55h-.61c-.21 0-.56.08-.85.4-.29.32-1.12 1.1-1.12 2.67 0 1.58 1.15 3.1 1.31 3.32.16.21 2.26 3.45 5.47 4.84.77.33 1.36.53 1.83.68.77.24 1.47.21 2.02.13.62-.09 1.9-.78 2.17-1.53.27-.75.27-1.4.19-1.53-.08-.13-.29-.21-.61-.37Z"/>
+  </svg>
+  <span class="wa-fab-label">WhatsApp</span>
+</a>
+
+<style>
+  .wa-fab {
+    position: fixed;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    z-index: 60;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    height: 3.25rem;
+    padding: 0 1.25rem 0 1rem;
+    border-radius: 999px;
+    background: var(--cobre-boton);
+    color: var(--marfil);
+    font: 600 0.8125rem/1 var(--sans);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+    opacity: 0;
+    transform: translateY(1rem);
+    pointer-events: none;
+    transition: opacity 0.5s var(--ease), transform 0.5s var(--ease), background-color 0.35s var(--ease);
+  }
+  .wa-fab[data-visible] { opacity: 1; transform: none; pointer-events: auto; }
+  .wa-fab:hover { background: var(--cobre-boton-hover); }
+  .wa-fab svg { width: 1.35rem; height: 1.35rem; flex: none; }
+
+  @media (max-width: 560px) {
+    .wa-fab { width: 3.25rem; padding: 0; justify-content: center; }
+    .wa-fab-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  }
+</style>
+
+<script>
+  // Aparece al dejar atrás la portada; se oculta en el diagnóstico, que ya tiene su propio envío por WhatsApp.
+  const fab = document.querySelector<HTMLElement>('[data-wa-fab]');
+  const hero = document.querySelector('.hero');
+  const diag = document.querySelector('#diagnostico');
+  if (fab) {
+    let pastHero = !hero;
+    let inDiag = false;
+    const update = () => fab.toggleAttribute('data-visible', pastHero && !inDiag);
+    if (hero) new IntersectionObserver(([e]) => { pastHero = !e.isIntersecting; update(); }, { threshold: 0.35 }).observe(hero);
+    if (diag) new IntersectionObserver(([e]) => { inDiag = e.isIntersecting; update(); }, { threshold: 0.25 }).observe(diag);
+    update();
+  }
+</script>

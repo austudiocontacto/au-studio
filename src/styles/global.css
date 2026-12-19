@@ -12,6 +12,9 @@
   --cobre: #b77855;
   --piedra: #8c8a85; /* Gris Piedra aclarado para legibilidad sobre carbón */
   --oliva: #6f745d;
+  /* Cobre de botones: un tono más profundo para que el texto marfil cumpla contraste AA (4.6:1) */
+  --cobre-boton: #965e3f;
+  --cobre-boton-hover: #8a5538;
 
   --line: rgba(212, 199, 184, 0.16);
   --line-strong: rgba(212, 199, 184, 0.34);
@@ -88,7 +91,7 @@ p { margin: 0; }
 
 /* Botones (Manual, sección 19) */
 .btn {
-  --bg: var(--cobre);
+  --bg: var(--cobre-boton);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -106,7 +109,7 @@ p { margin: 0; }
   cursor: pointer;
   transition: transform 0.35s var(--ease), background-color 0.35s var(--ease), border-color 0.35s var(--ease);
 }
-.btn:hover { --bg: #c4855f; transform: translateY(-2px); }
+.btn:hover { --bg: var(--cobre-boton-hover); transform: translateY(-2px); }
 .btn--ghost { --bg: transparent; border-color: var(--arena); }
 .btn--ghost:hover { --bg: rgba(212, 199, 184, 0.08); }
 

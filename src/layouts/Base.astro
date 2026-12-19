@@ -1,28 +1,45 @@
 ---
 import '../styles/global.css';
 
-interface Props { title?: string; description?: string }
+interface Props { title?: string; description?: string; noindex?: boolean }
 const {
   title = 'AU Studio | Estudio Creativo & Digital',
   description = 'AU Studio es un estudio creativo y digital que desarrolla contenido, identidad y experiencias digitales para marcas, negocios y proyectos que buscan comunicar con claridad y proyectarse con profesionalismo.',
+  noindex = false,
 } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL(`${base}/og-image.png`, Astro.site).href;
 ---
 <!doctype html>
 <html lang="es-MX">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="sitemap" href={`${base}/sitemap-index.xml`} />
     <meta name="theme-color" content="#0d1116" />
     <link rel="icon" type="image/png" sizes="32x32" href={`${base}/favicon-32.png`} />
     <link rel="apple-touch-icon" href={`${base}/apple-touch-icon.png`} />
+
+    <!-- Vista previa al compartir (WhatsApp, Facebook, LinkedIn, X) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_MX" />
+    <meta property="og:site_name" content="AU Studio" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
-    <meta property="og:image" content={new URL(`${base}/brand/icon-512.png`, Astro.site).href} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="AU Studio. Ideas que se ven, se sienten y funcionan." />
+    <meta name="twitter:card" content="summary_large_image" />
+
     <meta name="generator" content={Astro.generator} />
+    <slot name="head" />
   </head>
   <body>
     <a class="skip" href="#contenido">Saltar al contenido</a>

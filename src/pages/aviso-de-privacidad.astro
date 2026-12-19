@@ -1,0 +1,106 @@
+---
+import Base from '../layouts/Base.astro';
+import { contacto } from '../data/site';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const actualizado = '18 de diciembre de 2026';
+---
+<Base
+  title="Aviso de privacidad | AU Studio"
+  description="Aviso de privacidad de AU Studio: qué datos recabamos en el diagnóstico de proyecto, para qué los usamos y cómo ejercer tus derechos ARCO."
+>
+  <header class="legal-header">
+    <div class="wrap legal-header-inner">
+      <a href={`${base}/`} class="brand" aria-label="AU Studio, volver al inicio" translate="no">
+        <img src={`${base}/brand/imagotipo.png`} alt="AU Studio, Estudio Creativo & Digital" width="720" height="224" />
+      </a>
+      <a class="link" href={`${base}/`}>Volver al inicio</a>
+    </div>
+  </header>
+
+  <main id="contenido" class="wrap legal">
+    <h1 class="h2">Aviso de privacidad</h1>
+    <p class="muted">Última actualización: {actualizado}</p>
+
+    <section>
+      <h2>Responsable de tus datos</h2>
+      <p>
+        AU Studio, Estudio Creativo &amp; Digital (en adelante, “AU Studio”), es responsable del tratamiento de los
+        datos personales que nos compartes, conforme a la Ley Federal de Protección de Datos Personales en
+        Posesión de los Particulares. Puedes contactarnos por WhatsApp al{' '}
+        <a href={`https://wa.me/${contacto.whatsapp}`} target="_blank" rel="noopener">{contacto.whatsappVisible}</a>{' '}
+        o por teléfono al <a href={`tel:+${contacto.telefono}`}>{contacto.telefonoVisible}</a>.
+      </p>
+    </section>
+
+    <section>
+      <h2>Qué datos recabamos</h2>
+      <p>
+        Cuando inicias un diagnóstico de proyecto o nos escribes, podemos recabar: tu nombre, el nombre de tu empresa o
+        proyecto, el tipo de solución que te interesa, una fecha tentativa, la descripción de tu proyecto y tu número de
+        WhatsApp o teléfono. No solicitamos datos personales sensibles ni datos financieros a través de este sitio.
+      </p>
+      <p>
+        El formulario de diagnóstico no guarda información en este sitio: al enviarlo se abre WhatsApp con tu mensaje,
+        y solo lo recibimos si tú decides enviarlo.
+      </p>
+    </section>
+
+    <section>
+      <h2>Para qué los usamos</h2>
+      <p>Finalidades necesarias para atender tu solicitud:</p>
+      <ul>
+        <li>Responder tus mensajes y entender tu necesidad.</li>
+        <li>Preparar un diagnóstico, una recomendación o una cotización.</li>
+        <li>Dar seguimiento a la propuesta y, en su caso, a la prestación del servicio contratado.</li>
+      </ul>
+      <p>Finalidad adicional, que puedes rechazar en cualquier momento:</p>
+      <ul>
+        <li>Enviarte información sobre nuevos servicios o promociones de AU Studio.</li>
+      </ul>
+      <p>Si no deseas que usemos tus datos para la finalidad adicional, indícanoslo por cualquiera de nuestros medios de contacto.</p>
+    </section>
+
+    <section>
+      <h2>Con quién los compartimos</h2>
+      <p>
+        No vendemos ni compartimos tus datos personales con terceros para fines propios de ellos. Los mensajes se
+        transmiten mediante WhatsApp, servicio sujeto a sus propias políticas de privacidad.
+      </p>
+    </section>
+
+    <section>
+      <h2>Tus derechos ARCO</h2>
+      <p>
+        Tienes derecho a acceder a tus datos, rectificarlos, cancelarlos u oponerte a su uso (derechos ARCO), así como a
+        revocar tu consentimiento. Para ejercerlos, envíanos tu solicitud por WhatsApp al
+        {' '}<a href={`https://wa.me/${contacto.whatsapp}`} target="_blank" rel="noopener">{contacto.whatsappVisible}</a>, indicando tu nombre,
+        el derecho que deseas ejercer y los datos a los que se refiere. Te responderemos en un plazo máximo de 20 días hábiles.
+      </p>
+    </section>
+
+    <section>
+      <h2>Cambios a este aviso</h2>
+      <p>
+        Podemos actualizar este aviso de privacidad. Cualquier cambio se publicará en esta misma página con su fecha de
+        actualización.
+      </p>
+    </section>
+  </main>
+
+  <footer class="wrap legal-footer muted">© {new Date().getFullYear()} AU Studio. Estudio Creativo &amp; Digital.</footer>
+</Base>
+
+<style>
+  .legal-header { border-bottom: 1px solid var(--line); }
+  .legal-header-inner { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding-block: 1.25rem; }
+  .brand img { display: block; width: 170px; height: auto; }
+  .legal { max-width: 46rem; padding-block: clamp(3.5rem, 8vw, 6rem); display: grid; gap: 2.5rem; }
+  .legal > .muted { margin-top: -1.75rem; }
+  .legal section { display: grid; gap: 0.9rem; }
+  .legal h2 { font-family: var(--serif); font-size: clamp(1.5rem, 2.4vw, 1.9rem); line-height: 1.2; }
+  .legal p, .legal li { color: var(--arena); }
+  .legal ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.4rem; }
+  .legal a { color: var(--marfil); text-decoration-color: var(--cobre); text-underline-offset: 3px; }
+  .legal-footer { padding-block: 2rem 3rem; border-top: 1px solid var(--line); font-size: 0.875rem; }
+</style>
