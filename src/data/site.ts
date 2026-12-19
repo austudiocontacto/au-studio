@@ -11,6 +11,7 @@ export const contacto = {
   instagram: 'https://www.instagram.com/austudio_gdl',
   instagramVisible: '@austudio_gdl',
   ciudad: 'Zapopan, Jalisco',
+  domicilio: 'Av. Jesús 1235, Col. Residencial Santa Margarita, C.P. 45138, Zapopan, Jalisco, México',
 };
 
 export type Ruta = {
@@ -177,6 +178,8 @@ export const proceso = [
 // Preguntas frecuentes (FAQ base oficial, Fase 4 y 5 del Documento Maestro)
 export const faq = [
   { q: '¿En cuánto tiempo entregan las fotos y el video?', a: 'Entregamos tu material en 10 días hábiles después del evento: fotos editadas, video highlight y reels, listos para compartir.' },
+  { q: '¿Cómo se paga?', a: 'En tres partes: 40% de anticipo para apartar la fecha, 40% el día del evento y 20% a la entrega final.' },
+  { q: '¿Cubren eventos fuera de Guadalajara?', a: 'Sí. Dentro de la Zona Metropolitana de Guadalajara no hay costo extra; fuera de ella, los viáticos se cotizan aparte según el lugar.' },
   { q: '¿Qué incluyen todos los paquetes?', a: 'Todos los paquetes de fotografía y video incluyen dron, caballete y sesión previa, además de fotógrafo y videógrafo durante la cobertura.' },
   { q: '¿Los paquetes tienen precios fijos?', a: 'No necesariamente. Cada paquete funciona como ruta base; la inversión depende del alcance, la complejidad, los tiempos y los entregables. Los paquetes de fotografía y video para eventos sí tienen precio publicado.' },
   { q: '¿Puedo contratar solo una parte?', a: 'Sí. Los paquetes orientan, no limitan. Si tu necesidad es puntual, estructuramos una propuesta específica.' },
