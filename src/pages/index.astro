@@ -6,12 +6,13 @@ import { rutas, pilares, coberturas, proceso, contacto } from '../data/site';
 const mxn = (n: number) => '$' + n.toLocaleString('es-MX');
 const arrow = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M4 12h15M14 6l6 6-6 6"/></svg>`;
 const year = new Date().getFullYear();
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <Base>
   <header class="site-header" data-header>
     <div class="wrap header-inner">
       <a href="#inicio" class="brand" aria-label="AU Studio, ir al inicio" translate="no">
-        <img src="/brand/imagotipo.png" alt="AU Studio, Estudio Creativo & Digital" width="720" height="224" fetchpriority="high" />
+        <img src={`${base}/brand/imagotipo.png`} alt="AU Studio, Estudio Creativo & Digital" width="720" height="224" fetchpriority="high" />
       </a>
       <nav aria-label="Principal" class="nav">
         <a href="#soluciones">Soluciones</a>
@@ -255,7 +256,7 @@ const year = new Date().getFullYear();
   <footer class="site-footer">
     <div class="wrap footer-grid">
       <div>
-        <img src="/brand/imagotipo.png" alt="AU Studio, Estudio Creativo & Digital" width="720" height="224" class="footer-logo" loading="lazy" />
+        <img src={`${base}/brand/imagotipo.png`} alt="AU Studio, Estudio Creativo & Digital" width="720" height="224" class="footer-logo" loading="lazy" />
         <p class="footer-tag">Ideas que se ven, se sienten y funcionan.</p>
       </div>
       <nav aria-label="Pie de página" class="footer-nav">

@@ -6,6 +6,7 @@ const {
   title = 'AU Studio | Estudio Creativo & Digital',
   description = 'AU Studio es un estudio creativo y digital que desarrolla contenido, identidad y experiencias digitales para marcas, negocios y proyectos que buscan comunicar con claridad y proyectarse con profesionalismo.',
 } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <!doctype html>
 <html lang="es-MX">
@@ -15,12 +16,12 @@ const {
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#0d1116" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href={`${base}/favicon-32.png`} />
+    <link rel="apple-touch-icon" href={`${base}/apple-touch-icon.png`} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="/brand/icon-512.png" />
+    <meta property="og:image" content={new URL(`${base}/brand/icon-512.png`, Astro.site).href} />
     <meta name="generator" content={Astro.generator} />
   </head>
   <body>
