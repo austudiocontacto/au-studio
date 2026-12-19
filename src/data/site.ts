@@ -141,7 +141,14 @@ export const pilares = [
 
 // Paquetes de cobertura Fotografía + Video (precios MXN, actualizados +$1,400)
 // Incluido en todos los paquetes de eventos
-export const incluidoSiempre = ['Dron', 'Caballete', 'Sesión previa'];
+export const incluidoSiempre = [
+  { icono: 'fotografo', texto: 'Fotógrafo' },
+  { icono: 'videografo', texto: 'Videógrafo' },
+  { icono: 'dron', texto: 'Dron' },
+  { icono: 'caballete', texto: 'Caballete' },
+  { icono: 'sesion', texto: 'Sesión previa' },
+  { icono: 'entrega', texto: 'Entrega digital en 10 días hábiles' },
+] as const;
 export const entregaDias = 10;
 
 export const coberturas = [
@@ -149,18 +156,38 @@ export const coberturas = [
     nombre: 'Esencial',
     precio: 9200,
     resumen: 'Cobertura práctica y elegante para eventos sociales.',
+    claves: [
+      { icono: 'horas', texto: '4 horas de cobertura' },
+      { icono: 'fotos', texto: '40 fotos editadas' },
+      { icono: 'video', texto: 'Video highlight' },
+      { icono: 'reel', texto: '1 reel vertical' },
+    ],
     items: ['4 horas de cobertura', '1 fotógrafo', '1 videógrafo', '40 fotos editadas digitales', 'Video highlight', '1 reel vertical', 'Dron', 'Caballete', 'Sesión previa', 'Entrega digital'],
   },
   {
     nombre: 'Intermedio',
     precio: 14200,
     resumen: 'Cobertura equilibrada y completa para eventos importantes.',
+    claves: [
+      { icono: 'horas', texto: '7 horas de cobertura' },
+      { icono: 'fotos', texto: '80 fotos editadas' },
+      { icono: 'impresas', texto: '80 fotos impresas 7x5' },
+      { icono: 'video', texto: 'Video highlight de 3 a 5 min' },
+      { icono: 'reel', texto: '1 reel vertical' },
+    ],
     items: ['7 horas de cobertura', '1 fotógrafo', '1 videógrafo', '80 fotos editadas digitales', '80 impresas 7x5', 'Video highlight 3–5 min', '1 reel vertical', 'Dron', 'Caballete', 'Sesión previa', 'Entrega digital'],
   },
   {
     nombre: 'Premium',
     precio: 20200,
     resumen: 'La cobertura más completa para conservar cada momento.',
+    claves: [
+      { icono: 'horas', texto: '10 horas de cobertura' },
+      { icono: 'fotos', texto: '120 fotos editadas' },
+      { icono: 'impresas', texto: '120 fotos impresas 7x5' },
+      { icono: 'video', texto: 'Video highlight de 4 a 6 min' },
+      { icono: 'reel', texto: '2 reels verticales' },
+    ],
     items: ['10 horas de cobertura', '1 fotógrafo', '1 videógrafo', '120 fotos editadas digitales', '120 impresas 7x5', 'Video highlight 4–6 min', '2 reels verticales', 'Dron', 'Caballete', 'Sesión previa', 'Entrega digital'],
   },
 ];
@@ -193,9 +220,9 @@ export const faq = [
 export const tiposEvento = ['Boda', 'XV años', 'Bautizo', 'Primera comunión', 'Otro evento'];
 
 export const procesoEventos = [
-  { paso: 'Nos cuentas tu evento', texto: 'Tipo de evento, fecha, lugar y lo que imaginas.' },
-  { paso: 'Te enviamos la propuesta', texto: 'Paquete recomendado, alcance y detalles por WhatsApp.' },
-  { paso: 'Confirmamos fecha', texto: 'Revisamos horarios, momentos clave y locaciones.' },
-  { paso: 'Cubrimos tu evento', texto: 'Fotógrafo y videógrafo presentes en cada momento importante.' },
-  { paso: 'Entregamos', texto: 'En 10 días hábiles: fotos editadas, video highlight y reels listos para compartir.' },
+  { paso: 'Nos cuentas tu evento', icono: 'conversacion', texto: 'Tipo de evento, fecha, lugar y lo que imaginas.' },
+  { paso: 'Te enviamos la propuesta', icono: 'propuesta', texto: 'Paquete recomendado, alcance y detalles por WhatsApp.' },
+  { paso: 'Confirmamos fecha', icono: 'fecha', texto: 'Revisamos horarios, momentos clave y locaciones.' },
+  { paso: 'Cubrimos tu evento', icono: 'fotografo', texto: 'Fotógrafo y videógrafo presentes en cada momento importante.' },
+  { paso: 'Entregamos', icono: 'entrega', texto: 'En 10 días hábiles: fotos editadas, video highlight y reels listos para compartir.' },
 ];

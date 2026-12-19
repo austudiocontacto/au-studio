@@ -151,3 +151,21 @@ if (form) {
     status.textContent = 'Abrimos WhatsApp con tu cotización lista para enviar.';
   });
 }
+
+/* ---------- Paquetes en celular: selector que desliza hasta cada paquete ---------- */
+const scroller = $('[data-pack-scroller]');
+const sw = $('[data-pack-switch]');
+if (scroller && sw) {
+  const cards = $$('.pack', scroller);
+  const botones = $$<HTMLButtonElement>('[data-pack-go]', sw);
+  const marcar = (i: number) => botones.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+  botones.forEach((b, i) => b.addEventListener('click', () => {
+    scroller.scrollTo({ left: cards[i].offsetLeft - cards[0].offsetLeft, behavior: reduceMotion ? 'auto' : 'smooth' });
+    marcar(i);
+  }));
+  // Al deslizar con el dedo, el selector sigue al paquete que quedó a la vista
+  const io = new IntersectionObserver((ents) => {
+    ents.forEach((e) => { if (e.isIntersecting) marcar(cards.indexOf(e.target as HTMLElement)); });
+  }, { root: scroller, threshold: 0.6 });
+  cards.forEach((c) => io.observe(c));
+}

@@ -1,13 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
 import Isotipo from '../components/Isotipo.astro';
+import Icono from '../components/Icono.astro';
 import WhatsAppFab from '../components/WhatsAppFab.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import PageTransition from '../components/PageTransition.astro';
 import AlbumCard from '../components/AlbumCard.astro';
 import { albumes, categoriasAlbum, totalFotos, fotoUrl, albumUrl } from '../data/albumes';
-import { pilares, coberturas, contacto, faq, tiposEvento, procesoEventos } from '../data/site';
+import { pilares, coberturas, contacto, faq, tiposEvento, procesoEventos, incluidoSiempre } from '../data/site';
 
 const mxn = (n: number) => '$' + n.toLocaleString('es-MX');
 const desde = Math.min(...coberturas.map((c) => c.precio));
@@ -173,18 +174,35 @@ const jsonLd = {
           <p class="lead">Para bodas, XV años, bautizos y eventos especiales. Todos incluyen fotógrafo, videógrafo, dron, caballete y sesión previa. Precios en pesos mexicanos.</p>
         </div>
 
-        <div class="pack-grid">
+        <div class="pack-switch filters glass" role="group" aria-label="Ver paquete" data-pack-switch>
+          {coberturas.map((c, i) => (
+            <button type="button" class="filter" data-pack-go={i} aria-pressed={i === 0 ? 'true' : 'false'}>{c.nombre}</button>
+          ))}
+        </div>
+
+        <div class="pack-grid" data-pack-scroller>
           {coberturas.map((c) => (
-            <article class="pack" data-rise>
-              <h3 class="pack-name">Paquete {c.nombre}</h3>
+            <article class="pack" data-rise aria-labelledby={`pack-${c.nombre}`}>
+              <h3 class="pack-name" id={`pack-${c.nombre}`}>{c.nombre}</h3>
               <p class="pack-price"><span class="display">{mxn(c.precio)}</span> <span class="pack-cur">MXN</span></p>
               <p class="pack-sum">{c.resumen}</p>
               <ul class="pack-list" role="list">
-                {c.items.map((x) => <li>{x}</li>)}
+                {c.claves.map((k) => (
+                  <li><Icono nombre={k.icono as any} /><span>{k.texto}</span></li>
+                ))}
               </ul>
-              <a class="btn btn--ghost" href="#cotizar" data-pack={c.nombre}>Cotizar con este paquete</a>
+              <a class="btn btn--ghost" href="#cotizar" data-pack={c.nombre}>Cotizar este paquete</a>
             </article>
           ))}
+        </div>
+
+        <div class="pack-included" data-rise>
+          <p class="pack-included-title">Incluido en todos los paquetes</p>
+          <ul role="list">
+            {incluidoSiempre.map((k) => (
+              <li><Icono nombre={k.icono} /><span>{k.texto}</span></li>
+            ))}
+          </ul>
         </div>
 
         <p class="pack-note muted">
@@ -205,9 +223,14 @@ const jsonLd = {
         <ol class="steps" role="list">
           {procesoEventos.map((s, i) => (
             <li class="step" data-rise>
-              <span class="step-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-              <h3 class="step-title">{s.paso}</h3>
-              <p class="muted">{s.texto}</p>
+              <div class="step-top" aria-hidden="true">
+                <Icono nombre={s.icono as any} class="step-icon" />
+                <span class="step-n">{String(i + 1).padStart(2, '0')}</span>
+              </div>
+              <div class="step-body">
+                <h3 class="step-title">{s.paso}</h3>
+                <p class="muted">{s.texto}</p>
+              </div>
             </li>
           ))}
         </ol>
@@ -236,23 +259,23 @@ const jsonLd = {
 
           <dl class="contact-dl">
             <div>
-              <dt>WhatsApp</dt>
+              <dt><Icono nombre="conversacion" />WhatsApp</dt>
               <dd><a class="link" href={`https://wa.me/${contacto.whatsapp}`} target="_blank" rel="noopener">{contacto.whatsappVisible}</a></dd>
             </div>
             <div>
-              <dt>Teléfono</dt>
+              <dt><Icono nombre="telefono" />Teléfono</dt>
               <dd><a class="link" href={`tel:+${contacto.telefono}`}>{contacto.telefonoVisible}</a></dd>
             </div>
             <div>
-              <dt>Correo</dt>
+              <dt><Icono nombre="correo" />Correo</dt>
               <dd><a class="link" href={`mailto:${contacto.correo}`}>{contacto.correo}</a></dd>
             </div>
             <div>
-              <dt>Instagram</dt>
+              <dt><Icono nombre="instagram" />Instagram</dt>
               <dd><a class="link" href={contacto.instagram} target="_blank" rel="noopener">{contacto.instagramVisible}</a></dd>
             </div>
             <div>
-              <dt>Ubicación</dt>
+              <dt><Icono nombre="ubicacion" />Ubicación</dt>
               <dd>{contacto.ciudad}</dd>
             </div>
           </dl>
@@ -398,7 +421,7 @@ const jsonLd = {
   .hero-caption { display: flex; align-items: end; gap: 1.25rem; }
   .hero-album { display: grid; gap: 0.15rem; color: var(--blanco); text-decoration: none; text-align: right; min-width: 9.5rem; }
   .hero-album-label { font-size: 0.75rem; color: var(--polvo); }
-  .hero-album-name { font-family: var(--serif); font-size: 1.5rem; line-height: 1.1; }
+  .hero-album-name { font-family: var(--display); font-size: 1.75rem; line-height: 1; letter-spacing: 0.02em; }
   .hero-album:hover .hero-album-name { text-decoration: underline; text-decoration-color: var(--rojo); text-underline-offset: 4px; text-decoration-thickness: 1px; }
   .hero-bars { display: flex; gap: 0.35rem; }
   .hero-bar { width: 2.5rem; height: 2.75rem; padding: 0; border: 0; background: none; cursor: pointer; display: grid; align-items: center; }
@@ -430,35 +453,65 @@ const jsonLd = {
   .portfolio-more { margin-top: clamp(2rem, 4vw, 3rem); display: flex; justify-content: center; }
 
   /* PAQUETES */
-  .packages { background: var(--superficie); overflow: hidden; isolation: isolate; }
+  .packages { background: var(--superficie); overflow: clip; isolation: isolate; }
   .featured-bg { position: absolute; z-index: -1; right: -12%; top: -10%; width: min(70vw, 820px); opacity: 0.05; pointer-events: none; will-change: transform; }
   .featured-bg :global(.ghost-iso) { width: 100%; height: auto; }
+  .pack-switch { display: none; }
   .pack-grid { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line-strong); }
-  .pack { display: flex; flex-direction: column; gap: 1rem; padding: clamp(1.75rem, 3vw, 2.5rem) clamp(1.25rem, 2.5vw, 2.25rem); }
+  .pack { display: flex; flex-direction: column; gap: 0.9rem; padding: clamp(1.75rem, 3vw, 2.5rem) clamp(1.25rem, 2.5vw, 2.25rem); }
   .pack + .pack { border-left: 1px solid var(--line); }
-  .pack-name { font: 600 1.0625rem/1.3 var(--sans); color: var(--texto-2); }
+  .pack-name { font-family: var(--display); font-size: 1.9rem; line-height: 1; letter-spacing: 0.03em; color: var(--blanco); }
   .pack-price { display: flex; align-items: baseline; gap: 0.5rem; }
-  .pack-price .display { font-variant-numeric: lining-nums tabular-nums; font-size: clamp(3rem, 5vw, 4.25rem); color: var(--polvo); }
-  .pack-cur { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.12em; color: var(--texto-2); }
-  .pack-sum { color: var(--texto-2); font-size: 0.9375rem; min-height: 3.2em; }
-  .pack-list { list-style: none; padding: 0; margin: 0.5rem 0 1.5rem; flex: 1; }
-  .pack-list li { padding: 0.6rem 0; border-bottom: 1px solid var(--line); font-size: 0.9375rem; }
+  .pack-price .display { font-variant-numeric: lining-nums tabular-nums; font-size: clamp(3.4rem, 5.6vw, 4.75rem); color: var(--polvo); }
+  .pack-cur { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.08em; color: var(--texto-2); }
+  .pack-sum { color: var(--texto-2); font-size: 0.9375rem; min-height: 3em; }
+  .pack-list { list-style: none; padding: 0; margin: 0.25rem 0 1.25rem; flex: 1; display: grid; gap: 0.15rem; align-content: start; }
+  .pack-list li { display: flex; align-items: center; gap: 0.85rem; padding: 0.55rem 0; font-size: 0.9375rem; border-bottom: 1px solid var(--line); }
+  .pack-list :global(.icono) { --icono: 1.4rem; color: var(--polvo); }
   .pack .btn { align-self: flex-start; }
-  .pack-note { margin-top: 3rem; max-width: 46rem; }
-  @media (max-width: 960px) {
-    .pack-grid { grid-template-columns: 1fr; }
-    .pack + .pack { border-left: 0; border-top: 1px solid var(--line-strong); }
-    .pack { padding-inline: 0; }
+
+  .pack-included { margin-top: clamp(2rem, 4vw, 3rem); padding: clamp(1.25rem, 2.5vw, 1.75rem); border: 1px solid var(--line-strong); border-radius: 12px; }
+  .pack-included-title { font-weight: 600; margin-bottom: 1.1rem; }
+  .pack-included ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, auto); justify-content: space-between; gap: 1rem 1.5rem; }
+  .pack-included li { display: flex; align-items: center; gap: 0.65rem; font-size: 0.9375rem; color: var(--texto-2); }
+  .pack-included :global(.icono) { --icono: 1.6rem; color: var(--blanco); }
+  .pack-note { margin-top: 2rem; max-width: 46rem; }
+
+  @media (max-width: 1080px) { .pack-included ul { grid-template-columns: repeat(3, auto); justify-content: start; } }
+  /* Celular y tableta: los paquetes quedan lado a lado y se deslizan con el dedo */
+  @media (max-width: 860px) {
+    .pack-switch { display: inline-flex; margin-bottom: 1.25rem; }
+    .pack-grid {
+      grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(84%, 360px); gap: 0.75rem;
+      overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+      margin-inline: calc(-1 * var(--gutter)); padding: 0.25rem var(--gutter) 0.5rem; scroll-padding-inline: var(--gutter);
+      border-top: 0;
+    }
+    .pack-grid::-webkit-scrollbar { display: none; }
+    .pack, .pack + .pack { scroll-snap-align: start; border: 1px solid var(--line-strong); border-radius: 14px; background: rgba(244, 246, 248, 0.025); padding: 1.5rem 1.35rem; }
     .pack-sum { min-height: 0; }
+    .pack .btn { align-self: stretch; }
+  }
+  @media (max-width: 560px) {
+    .pack-included ul { grid-template-columns: 1fr 1fr; gap: 0.9rem 1rem; }
+    .pack-included li { font-size: 0.875rem; align-items: flex-start; }
   }
 
   /* PROCESO */
   .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 2.5rem clamp(1.5rem, 3vw, 3rem); }
   .step { display: grid; gap: 0.6rem; align-content: start; padding-top: 1.25rem; border-top: 1px solid var(--line-strong); }
-  .step-n { font-family: var(--serif); font-size: 1.25rem; color: var(--polvo); }
+  .step-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem; }
+  .step-top :global(.step-icon) { --icono: 2rem; color: var(--blanco); }
+  .step-n { font-family: var(--display); font-size: 1.5rem; line-height: 1; color: var(--polvo); letter-spacing: 0.04em; }
+  .step-body { display: grid; gap: 0.4rem; }
   .step-title { font: 600 1.125rem/1.3 var(--sans); }
   @media (max-width: 1080px) { .steps { grid-template-columns: repeat(3, 1fr); } }
-  @media (max-width: 680px) { .steps { grid-template-columns: 1fr; } }
+  @media (max-width: 680px) {
+    .steps { grid-template-columns: 1fr; gap: 0; }
+    .step { grid-template-columns: auto 1fr; gap: 1rem; padding-block: 1.1rem; }
+    .step-top { flex-direction: column; gap: 0.4rem; margin: 0; }
+    .step-n { font-size: 1.1rem; }
+  }
 
   /* COTIZADOR */
   .quote { background: linear-gradient(180deg, var(--negro), var(--superficie)); }
@@ -472,9 +525,10 @@ const jsonLd = {
   .summary-total { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
   .summary-total .display { font-size: clamp(2.25rem, 4vw, 3rem); color: var(--polvo); font-variant-numeric: lining-nums tabular-nums; }
   .contact-dl { margin: 0; display: grid; gap: 0.9rem; }
-  .contact-dl div { display: grid; grid-template-columns: 7rem 1fr; align-items: baseline; padding-top: 0.9rem; border-top: 1px solid var(--line); }
-  .contact-dl dt { font-size: 0.875rem; color: var(--texto-3); }
-  .contact-dl dd { margin: 0; font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+  .contact-dl div { display: grid; grid-template-columns: 8.5rem 1fr; align-items: center; padding-top: 0.9rem; border-top: 1px solid var(--line); }
+  .contact-dl dt { display: flex; align-items: center; gap: 0.6rem; font-size: 0.875rem; color: var(--texto-3); }
+  .contact-dl dt :global(.icono) { --icono: 1.25rem; color: var(--texto-2); }
+  .contact-dl dd { margin: 0; font-size: 1.0625rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 
   .quote-form { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 1.25rem; }
   .field { display: grid; gap: 0.5rem; margin: 0; padding: 0; border: 0; min-width: 0; }
@@ -513,7 +567,7 @@ const jsonLd = {
   .pack-option:hover { border-color: var(--texto-2); }
   .pack-option:has(input:checked) { border-color: var(--rojo); background: rgba(230, 41, 31, 0.12); }
   .pack-option-name { font-weight: 600; }
-  .pack-option-price { font-family: var(--serif); font-size: 1.5rem; color: var(--polvo); font-variant-numeric: lining-nums tabular-nums; }
+  .pack-option-price { font-family: var(--display); font-size: 1.9rem; line-height: 1; color: var(--polvo); font-variant-numeric: lining-nums tabular-nums; }
   .pack-option-hours { grid-column: 1 / -1; font-size: 0.875rem; }
 
   .form-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.25rem; margin-top: 0.25rem; }
@@ -540,7 +594,7 @@ const jsonLd = {
   .faq-item summary {
     display: flex; justify-content: space-between; align-items: center; gap: 1.5rem;
     padding: 1.4rem 0; cursor: pointer; list-style: none;
-    font-family: var(--serif); font-size: clamp(1.3rem, 2vw, 1.6rem); line-height: 1.25;
+    font-family: var(--sans); font-weight: 600; font-size: clamp(1.0625rem, 1.5vw, 1.25rem); line-height: 1.35;
     transition: color 0.3s var(--ease);
   }
   .faq-item summary::-webkit-details-marker { display: none; }

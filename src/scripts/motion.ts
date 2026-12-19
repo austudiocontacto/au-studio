@@ -91,10 +91,17 @@ if (!reduceMotion) {
     $$('[data-split]').forEach((el) => {
       SplitText.create(el, {
         type: 'lines', mask: 'lines', autoSplit: true,
-        onSplit: (self) => gsap.from(self.lines, {
-          yPercent: 110, duration: 1.15, stagger: 0.09, ease: 'expo.out',
-          scrollTrigger: { trigger: el, start: 'top 88%', once: true },
-        }),
+        onSplit: (self) => {
+          // La máscara recorta lo que sobresale de la línea: se le da aire arriba para que no corte
+          // los acentos de las mayúsculas (TÚ, FOTOGRAFÍA) y abajo para la Q y la J.
+          self.masks.forEach((m) => { (m as HTMLElement).style.padding = '0.16em 0 0.06em'; (m as HTMLElement).style.margin = '-0.16em 0 -0.06em'; });
+          return gsap.from(self.lines, {
+            yPercent: 115, duration: 1.15, stagger: 0.09, ease: 'expo.out',
+            scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+            // Al terminar se devuelve el texto original, sin máscaras
+            onComplete: () => self.revert(),
+          });
+        },
       });
     });
   });
