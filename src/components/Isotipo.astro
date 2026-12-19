@@ -1,0 +1,25 @@
+---
+// Isotipo Núcleo Vivo (vectorizado del archivo oficial ISOTIPO AUSTUDIO@300x.png)
+interface Props { class?: string; title?: string; animated?: boolean }
+const { class: cls = '', title, animated = false } = Astro.props;
+---
+<svg class={`isotipo ${cls}`} viewBox="86 71 846 873" role={title ? 'img' : undefined} aria-hidden={title ? undefined : 'true'} data-animated={animated ? '' : undefined}>
+  {title && <title>{title}</title>}
+  {animated && (
+    <defs>
+      <mask id="iso-sweep" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000">
+        <circle class="iso-sweep" cx="499.5" cy="494" r="255" fill="none" stroke="#fff" stroke-width="530" pathLength="1" stroke-dasharray="1 1" transform="rotate(-100 499.5 494)" />
+      </mask>
+    </defs>
+  )}
+  <g mask={animated ? 'url(#iso-sweep)' : undefined}>
+  <path class="iso-curve iso-curve-a" d="M 446.258 85.508 C 368.443 95.409, 275.361 149.541, 214.393 220.351 C 130.385 317.919, 96.680 445.182, 122.582 567 C 142.178 659.162, 195.638 732.969, 276.499 779.499 C 280.787 781.967, 279.286 780.181, 265.939 766.938 C 197.788 699.317, 162.017 617.273, 159.363 522.500 C 155.534 385.709, 227.450 251.689, 343.784 178.822 C 383.845 153.729, 419.430 141.494, 452 141.612 C 497.085 141.776, 524.248 165.876, 518.926 200.990 C 516.328 218.125, 513.971 221.655, 477.182 263.500 C 461.225 281.650, 448.306 296.638, 448.474 296.806 C 448.930 297.264, 459.838 294.390, 475 289.816 C 556.649 265.184, 592.260 229.842, 589.682 176 C 588.034 141.572, 569.562 113.447, 538.180 97.584 C 516.703 86.729, 477.325 81.555, 446.258 85.508" />
+  <path class="iso-curve iso-curve-b" d="M 746.027 243.586 C 796.531 295.349, 827.723 352.029, 841.549 417.165 C 849.635 455.260, 850.186 507.692, 842.942 549.666 C 826.307 646.053, 772.230 736.805, 696.190 795.941 C 657.724 825.857, 615.538 846.808, 578.956 854.165 C 563.975 857.177, 537.205 857.466, 527 854.725 C 500.092 847.499, 485.889 828.664, 487.239 802 C 488.323 780.595, 497.926 765.441, 534.526 727.379 C 544.639 716.862, 554.072 706.879, 555.490 705.195 L 558.067 702.132 542.783 706.145 C 452.645 729.813, 413.866 765.332, 416.294 822 C 419.429 895.146, 498.767 933.811, 591.500 907.388 C 710.007 873.621, 808.622 782.747, 855.395 664.209 C 921.511 496.650, 877.284 324.163, 746 237.560 C 739.125 233.025, 732.825 228.945, 732 228.493 C 731.175 228.042, 737.487 234.833, 746.027 243.586" />
+  </g>
+  <circle class="iso-dot" cx="499.5" cy="494" r="90.5" />
+</svg>
+<style>
+  .isotipo { display: block; overflow: visible; }
+  .iso-curve { fill: var(--iso-curve, var(--arena)); }
+  .iso-dot { fill: var(--iso-dot, var(--cobre)); transform-box: fill-box; transform-origin: center; }
+</style>

@@ -1,0 +1,478 @@
+---
+import Base from '../layouts/Base.astro';
+import Isotipo from '../components/Isotipo.astro';
+import { rutas, pilares, coberturas, proceso, contacto } from '../data/site';
+
+const mxn = (n: number) => '$' + n.toLocaleString('es-MX');
+const arrow = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M4 12h15M14 6l6 6-6 6"/></svg>`;
+const year = new Date().getFullYear();
+---
+<Base>
+  <header class="site-header" data-header>
+    <div class="wrap header-inner">
+      <a href="#inicio" class="brand" aria-label="AU Studio, ir al inicio" translate="no">
+        <img src="/brand/imagotipo.png" alt="AU Studio, Estudio Creativo & Digital" width="720" height="224" fetchpriority="high" />
+      </a>
+      <nav aria-label="Principal" class="nav">
+        <a href="#soluciones">Soluciones</a>
+        <a href="#pilares">Servicios</a>
+        <a href="#paquetes">Paquetes</a>
+        <a href="#proceso">Proceso</a>
+      </nav>
+      <a class="btn header-cta" href="#diagnostico">Cotizar<span class="cta-extra"> proyecto</span></a>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <!-- HERO -->
+    <section id="inicio" class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy" data-hero-copy>
+          <p class="label hero-label" data-hero-item>Estudio Creativo &amp; Digital</p>
+          <h1 class="display hero-title" data-hero-title>Ideas que se ven, se sienten y funcionan.</h1>
+          <p class="lead hero-lead" data-hero-item>
+            Creamos contenido, identidad y experiencias digitales para marcas, negocios y proyectos
+            que buscan comunicar con claridad, proyectarse con profesionalismo y convertir sus ideas
+            en soluciones reales.
+          </p>
+          <div class="hero-actions" data-hero-item>
+            <a class="btn" href="#diagnostico">Iniciar diagnóstico</a>
+            <a class="btn btn--ghost" href="#soluciones">Explorar soluciones</a>
+          </div>
+        </div>
+        <div class="hero-mark" aria-hidden="true" data-hero-layer>
+          <Isotipo class="hero-iso" animated />
+          <p class="hero-caption">El centro es la idea. La forma, AU Studio.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SELECTOR DE NECESIDADES -->
+    <section id="soluciones" class="section selector">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 class="h2">¿Qué quieres lograr?</h2>
+          <p class="lead">Elige la opción que más se parece a tu necesidad y te mostramos una ruta recomendada.</p>
+        </div>
+
+        <div class="selector-grid">
+          <ul class="needs" role="list">
+            {rutas.map((r, i) => (
+              <li>
+                <button type="button" class="need" data-need={r.id} aria-pressed={i === 0 ? 'true' : 'false'} aria-controls="ruta-panel">
+                  <span class="need-dot" aria-hidden="true"></span>
+                  <span>{r.necesidad}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+
+          <div id="ruta-panel" class="route" aria-live="polite">
+            {rutas.map((r, i) => (
+              <article class="route-card" data-route={r.id} hidden={i !== 0}>
+                <p class="label">Ruta recomendada</p>
+                <h3 class="route-title">{r.solucion}</h3>
+                <p class="route-desc">{r.descripcion}</p>
+                <ul class="route-list" role="list">
+                  {r.incluye.map((x) => <li>{x}</li>)}
+                </ul>
+                <p class="route-pack"><span class="muted">Paquete sugerido</span> {r.paquete}</p>
+                <a class="btn" href="#diagnostico" data-pick={r.id}>{r.cta}</a>
+              </article>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRESENTACIÓN + PILARES -->
+    <section id="pilares" class="section pillars">
+      <div class="wrap">
+        <div class="pillars-intro">
+          <h2 class="h2">Un estudio que integra creatividad, estrategia y ejecución.</h2>
+          <p class="lead">
+            No desarrollamos piezas aisladas: conectamos contenido, identidad y experiencias digitales
+            para que una marca, negocio o proyecto se presente mejor, comunique con intención y tenga
+            herramientas reales para crecer.
+          </p>
+        </div>
+
+        <ol class="pillar-rows" role="list">
+          {pilares.map((p) => (
+            <li class="pillar">
+              <span class="pillar-rule" aria-hidden="true"></span>
+              <p class="pillar-verb display">{p.verbo}</p>
+              <div class="pillar-body">
+                <h3 class="pillar-name">{p.pilar}</h3>
+                <p class="pillar-frase">{p.frase}</p>
+                <ul class="pillar-services" role="list">
+                  {p.servicios.map((s) => <li>{s}</li>)}
+                </ul>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <!-- DESTACADOS -->
+    <section class="section featured" aria-label="Soluciones destacadas">
+      <div class="featured-bg" aria-hidden="true" data-speed="-18"><Isotipo class="ghost-iso" /></div>
+      <div class="wrap featured-grid">
+        <article class="feature">
+          <p class="label">Sistema Comercial Interactivo</p>
+          <h2 class="h2">Cuando una página web ya no es suficiente.</h2>
+          <p>
+            Diseñamos plataformas comerciales interactivas que ayudan a presentar servicios, orientar
+            al usuario, captar prospectos mejor calificados y dar soporte al equipo de ventas.
+          </p>
+          <dl class="feature-dl">
+            <div><dt>Resuelve</dt><dd>Servicios difíciles de explicar, información dispersa, prospectos poco calificados y vendedores sin ruta clara.</dd></div>
+            <div><dt>Integra</dt><dd>Arquitectura de oferta, selector de necesidades, diagnóstico o cotizador, área de materiales y registro de prospectos.</dd></div>
+          </dl>
+          <a class="link" href="#diagnostico" data-pick="plataforma">Quiero una plataforma así <Fragment set:html={arrow} /></a>
+        </article>
+
+        <article class="feature">
+          <p class="label">Impulso Inmobiliario</p>
+          <h2 class="h2">Haz que tu desarrollo se vea, se explique y se venda mejor.</h2>
+          <p>
+            Integramos contenido de alto valor visual, materiales de presentación y presencia digital
+            para que desarrollos, propiedades y proyectos arquitectónicos se perciban con mayor solidez.
+          </p>
+          <dl class="feature-dl">
+            <div><dt>Visual</dt><dd>Video, fotografía, dron, recorridos y avances de obra.</dd></div>
+            <div><dt>Comercial</dt><dd>Brochures, presentaciones, fichas y materiales para asesores.</dd></div>
+            <div><dt>Digital</dt><dd>Landing, micrositio, formulario de interés y captación.</dd></div>
+          </dl>
+          <a class="link" href="#diagnostico" data-pick="inmobiliario">Cotizar mi desarrollo <Fragment set:html={arrow} /></a>
+        </article>
+      </div>
+    </section>
+
+    <!-- PAQUETES DE COBERTURA -->
+    <section id="paquetes" class="section packages">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 class="h2">Fotografía + Video para eventos</h2>
+          <p class="lead">Ideal para bodas, XV años, bautizos y eventos especiales. Precios en pesos mexicanos.</p>
+        </div>
+
+        <div class="pack-grid">
+          {coberturas.map((c) => (
+            <article class="pack">
+              <h3 class="pack-name">Paquete {c.nombre}</h3>
+              <p class="pack-price"><span class="display">{mxn(c.precio)}</span> <span class="pack-cur">MXN</span></p>
+              <p class="pack-sum">{c.resumen}</p>
+              <ul class="pack-list" role="list">
+                {c.items.map((x) => <li>{x}</li>)}
+              </ul>
+              <a class="btn btn--ghost" href="#diagnostico" data-pick="evento" data-pack={c.nombre}>Solicitar cotización</a>
+            </article>
+          ))}
+        </div>
+
+        <p class="pack-note muted">
+          ¿Tu proyecto es de marca, contenido mensual, web o inmobiliario? Esas soluciones se cotizan según
+          alcance: <a class="link" href="#diagnostico">cuéntanos qué necesitas</a>.
+        </p>
+      </div>
+    </section>
+
+    <!-- PROCESO -->
+    <section id="proceso" class="section process">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 class="h2">Cómo trabajamos</h2>
+          <p class="lead">Comprender antes de ejecutar, recomendar antes de vender.</p>
+        </div>
+        <ol class="steps" role="list">
+          {proceso.map((s, i) => (
+            <li class="step">
+              <span class="step-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="step-title">{s.paso}</h3>
+              <p class="muted">{s.texto}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <!-- DIAGNÓSTICO -->
+    <section id="diagnostico" class="section diagnostic">
+      <div class="wrap diag-grid">
+        <div class="diag-copy">
+          <h2 class="h2">Cuéntanos qué necesitas y te ayudamos a encontrar la ruta correcta.</h2>
+          <p class="lead">
+            Con estos datos preparamos una primera lectura de tu proyecto. Te contactamos para afinar
+            detalles y enviarte una recomendación formal.
+          </p>
+          <dl class="contact-dl">
+            <div>
+              <dt>WhatsApp</dt>
+              <dd><a class="link" href={`https://wa.me/${contacto.whatsapp}`} target="_blank" rel="noopener">{contacto.whatsappVisible}</a></dd>
+            </div>
+            <div>
+              <dt>Teléfono</dt>
+              <dd><a class="link" href={`tel:+${contacto.telefono}`}>{contacto.telefonoVisible}</a></dd>
+            </div>
+          </dl>
+          <Isotipo class="diag-iso" />
+        </div>
+
+        <form class="diag-form" data-diag data-wa={contacto.whatsapp} novalidate>
+          <div class="field">
+            <label for="f-nombre">Nombre</label>
+            <input id="f-nombre" name="nombre" autocomplete="name" required />
+          </div>
+          <div class="field">
+            <label for="f-proyecto">Empresa o proyecto <span class="muted">(opcional)</span></label>
+            <input id="f-proyecto" name="proyecto" autocomplete="organization" />
+          </div>
+          <div class="field">
+            <label for="f-ruta">¿Qué quieres lograr?</label>
+            <select id="f-ruta" name="ruta" required>
+              {rutas.map((r) => <option value={r.id}>{r.necesidad}</option>)}
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-fecha">Fecha tentativa <span class="muted">(opcional)</span></label>
+            <input id="f-fecha" name="fecha" type="text" placeholder="Ej. marzo 2027…" />
+          </div>
+          <div class="field field--full">
+            <label for="f-msg">Cuéntanos un poco más</label>
+            <textarea id="f-msg" name="mensaje" rows="4" placeholder="Qué tienes hoy, qué te gustaría mejorar, referencias…"></textarea>
+          </div>
+          <div class="field--full form-foot">
+            <button class="btn" type="submit">Enviar por WhatsApp</button>
+            <p class="form-status" role="status" data-status></p>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <img src="/brand/imagotipo.png" alt="AU Studio, Estudio Creativo & Digital" width="720" height="224" class="footer-logo" loading="lazy" />
+        <p class="footer-tag">Ideas que se ven, se sienten y funcionan.</p>
+      </div>
+      <nav aria-label="Pie de página" class="footer-nav">
+        <a href="#soluciones">Soluciones</a>
+        <a href="#pilares">Servicios</a>
+        <a href="#paquetes">Paquetes</a>
+        <a href="#diagnostico">Diagnóstico</a>
+        <a href={`https://wa.me/${contacto.whatsapp}`} target="_blank" rel="noopener">WhatsApp {contacto.whatsappVisible}</a>
+        <a href={`tel:+${contacto.telefono}`}>Tel. {contacto.telefonoVisible}</a>
+      </nav>
+      <p class="muted footer-copy">© {year} AU Studio. Estudio Creativo &amp; Digital.</p>
+    </div>
+  </footer>
+
+  <script>
+    import '../scripts/main';
+  </script>
+</Base>
+
+<style>
+  /* HEADER */
+  .site-header {
+    position: fixed; inset: 0 0 auto; z-index: 50;
+    transition: background-color 0.5s var(--ease), border-color 0.5s var(--ease);
+    border-bottom: 1px solid transparent;
+  }
+  .site-header[data-scrolled] {
+    background: rgba(13, 17, 22, 0.86);
+    backdrop-filter: blur(12px);
+    border-color: var(--line);
+  }
+  .header-inner { display: flex; align-items: center; gap: 2rem; min-height: 5rem; }
+  .brand img { display: block; width: 180px; height: auto; }
+  .nav { display: flex; gap: 2rem; margin-left: auto; }
+  .nav a {
+    font-size: 0.875rem; color: var(--arena); text-decoration: none;
+    transition: color 0.3s var(--ease);
+  }
+  .nav a:hover { color: var(--marfil); }
+  .header-cta { min-height: 2.6rem; padding: 0.7rem 1.2rem; }
+  @media (max-width: 880px) {
+    .nav { display: none; }
+    .header-cta { margin-left: auto; white-space: nowrap; }
+    .cta-extra { display: none; }
+    .brand img { width: 150px; }
+  }
+
+  /* HERO */
+  .hero { min-height: 100svh; display: grid; align-items: center; padding-block: 7rem 4rem; overflow: hidden; }
+  .hero-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+  .hero-label { margin-bottom: 1.75rem; }
+  .hero-title { font-size: clamp(3.25rem, 7.4vw, 7rem); max-width: 9.5em; text-wrap: balance; }
+  .hero-lead { margin-top: 2rem; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 0.9rem; margin-top: 2.5rem; }
+  .hero-mark { position: relative; justify-self: center; width: min(100%, 520px); }
+  .hero-mark :global(.hero-iso) { width: 100%; height: auto; }
+  .hero-caption {
+    margin-top: 1.5rem; text-align: center;
+    font-family: var(--serif); font-style: italic; font-weight: 300;
+    font-size: 1.25rem; color: var(--arena);
+  }
+  @media (max-width: 880px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .hero-mark { order: -1; width: 46vw; max-width: 240px; justify-self: start; }
+    .hero-caption { display: none; }
+  }
+
+  /* SECTION HEAD */
+  .section-head { display: grid; gap: 1.25rem; max-width: 46rem; margin-bottom: clamp(2.5rem, 6vw, 4.5rem); }
+
+  /* SELECTOR */
+  .selector { border-top: 1px solid var(--line); }
+  .selector-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 5rem); align-items: start; }
+  .needs { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .need {
+    width: 100%; display: flex; align-items: center; gap: 1rem;
+    padding: 1.05rem 0.25rem; border: 0; border-bottom: 1px solid var(--line);
+    background: none; color: var(--arena); text-align: left;
+    font: 400 clamp(1.25rem, 2vw, 1.5rem)/1.25 var(--serif);
+    cursor: pointer; transition: color 0.3s var(--ease), padding 0.4s var(--ease);
+  }
+  .need:hover { color: var(--marfil); }
+  .need[aria-pressed='true'] { color: var(--marfil); padding-left: 0.75rem; }
+  .need-dot {
+    flex: none; width: 0.55rem; height: 0.55rem; border-radius: 50%;
+    border: 1px solid var(--line-strong); transition: background-color 0.4s var(--ease), border-color 0.4s var(--ease), transform 0.4s var(--ease);
+  }
+  .need[aria-pressed='true'] .need-dot { background: var(--cobre); border-color: var(--cobre); transform: scale(1.3); }
+
+  .route { position: sticky; top: 7rem; }
+  .route-card {
+    padding: clamp(1.75rem, 3vw, 2.75rem);
+    border: 1px solid var(--line); border-radius: 10px;
+    background: linear-gradient(160deg, rgba(20, 34, 51, 0.85), rgba(20, 34, 51, 0.35));
+  }
+  .route-title { font-family: var(--serif); font-size: clamp(2rem, 3.4vw, 2.75rem); line-height: 1.05; margin: 0.9rem 0 1rem; }
+  .route-desc { color: var(--arena); }
+  .route-list { list-style: none; padding: 0; margin: 1.75rem 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem 1.5rem; }
+  .route-list li { position: relative; padding-left: 1.1rem; font-size: 0.9375rem; }
+  .route-list li::before {
+    content: ''; position: absolute; left: 0; top: 0.6em; width: 5px; height: 5px; border-radius: 50%; background: var(--cobre);
+  }
+  .route-pack { margin-bottom: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: 0.9375rem; }
+  .route-pack .muted { display: block; font-size: 0.8125rem; }
+  @media (max-width: 880px) {
+    .selector-grid { grid-template-columns: 1fr; }
+    .route { position: static; }
+    .route-list { grid-template-columns: 1fr; }
+  }
+
+  /* PILARES */
+  .pillars-intro { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(2rem, 5vw, 5rem); align-items: end; margin-bottom: clamp(3rem, 7vw, 6rem); }
+  .pillar-rows { list-style: none; margin: 0; padding: 0; }
+  .pillar {
+    position: relative; display: grid; grid-template-columns: 1.1fr 1fr;
+    gap: clamp(1.5rem, 5vw, 5rem); padding-block: clamp(2.5rem, 5vw, 4rem); align-items: start;
+  }
+  .pillar-rule { position: absolute; top: 0; left: 0; right: 0; height: 1px; background: var(--line-strong); transform-origin: left; }
+  .pillar-verb { font-size: clamp(3.5rem, 9vw, 8.5rem); color: var(--marfil); will-change: transform; }
+  .pillar-name { font: 600 1.375rem/1.3 var(--sans); }
+  .pillar-frase { color: var(--arena); margin-top: 0.6rem; }
+  .pillar-services { list-style: none; padding: 0; margin: 1.5rem 0 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .pillar-services li {
+    font-size: 0.875rem; padding: 0.4rem 0.85rem; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--arena);
+  }
+  @media (max-width: 880px) {
+    .pillars-intro, .pillar { grid-template-columns: 1fr; }
+  }
+
+  /* DESTACADOS */
+  .featured { background: var(--azul); position: relative; overflow: hidden; isolation: isolate; }
+  .featured-bg { position: absolute; z-index: -1; right: -12%; top: -10%; width: min(70vw, 820px); opacity: 0.06; pointer-events: none; will-change: transform; }
+  .featured-bg :global(.ghost-iso) { width: 100%; height: auto; }
+  .featured-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(3rem, 6vw, 6rem); }
+  .feature { display: grid; gap: 1.4rem; align-content: start; }
+  .feature > p:not(.label) { color: var(--arena); max-width: 36em; }
+  .feature .h2 { font-size: clamp(2.25rem, 3.6vw, 3.25rem); }
+  .feature-dl { margin: 0.5rem 0; display: grid; gap: 1.1rem; }
+  .feature-dl div { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1rem; padding-top: 1.1rem; border-top: 1px solid var(--line); }
+  .feature-dl dt { font-weight: 600; font-size: 0.9375rem; }
+  .feature-dl dd { margin: 0; color: var(--arena); font-size: 0.9375rem; }
+  @media (max-width: 880px) {
+    .featured-grid { grid-template-columns: 1fr; }
+    .feature-dl div { grid-template-columns: 1fr; gap: 0.25rem; }
+  }
+
+  /* PAQUETES */
+  .pack-grid { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line-strong); }
+  .pack { display: flex; flex-direction: column; gap: 1rem; padding: clamp(1.75rem, 3vw, 2.5rem) clamp(1.25rem, 2.5vw, 2.25rem); }
+  .pack + .pack { border-left: 1px solid var(--line); }
+  .pack-name { font: 600 1.0625rem/1.3 var(--sans); color: var(--arena); }
+  .pack-price { display: flex; align-items: baseline; gap: 0.5rem; }
+  .pack-price .display { font-variant-numeric: lining-nums tabular-nums; font-size: clamp(3rem, 5vw, 4.25rem); color: var(--cobre); }
+  .pack-cur { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.12em; color: var(--arena); }
+  .pack-sum { color: var(--arena); font-size: 0.9375rem; min-height: 3.2em; }
+  .pack-list { list-style: none; padding: 0; margin: 0.5rem 0 1.5rem; flex: 1; }
+  .pack-list li { padding: 0.6rem 0; border-bottom: 1px solid var(--line); font-size: 0.9375rem; }
+  .pack .btn { align-self: flex-start; }
+  .pack-note { margin-top: 3rem; max-width: 46rem; }
+  @media (max-width: 960px) {
+    .pack-grid { grid-template-columns: 1fr; }
+    .pack + .pack { border-left: 0; border-top: 1px solid var(--line-strong); }
+    .pack { padding-inline: 0; }
+    .pack-sum { min-height: 0; }
+  }
+
+  /* PROCESO */
+  .process { border-top: 1px solid var(--line); }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3rem clamp(2rem, 4vw, 4rem); }
+  .step { display: grid; gap: 0.6rem; padding-top: 1.25rem; border-top: 1px solid var(--line-strong); }
+  .step-n { font-family: var(--serif); font-size: 1.25rem; color: var(--cobre); }
+  .step-title { font: 600 1.25rem/1.3 var(--sans); }
+  @media (max-width: 880px) { .steps { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .steps { grid-template-columns: 1fr; } }
+
+  /* DIAGNÓSTICO */
+  .diagnostic { background: linear-gradient(180deg, var(--carbon), var(--azul)); }
+  .diag-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(2.5rem, 6vw, 6rem); align-items: start; }
+  .diag-copy { display: grid; gap: 1.5rem; }
+  .contact-dl { margin: 0.5rem 0 0; display: grid; gap: 0.9rem; }
+  .contact-dl div { display: grid; grid-template-columns: 7rem 1fr; align-items: baseline; padding-top: 0.9rem; border-top: 1px solid var(--line); }
+  .contact-dl dt { font-size: 0.875rem; color: var(--piedra); }
+  .contact-dl dd { margin: 0; font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+  .diag-copy :global(.diag-iso) { width: 120px; height: auto; margin-top: 1.5rem; opacity: 0.9; }
+  .diag-form { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+  .field { display: grid; gap: 0.45rem; }
+  .field--full { grid-column: 1 / -1; }
+  .field label { font-size: 0.875rem; font-weight: 500; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 0.85rem 1rem; border-radius: var(--radius);
+    border: 1px solid var(--line-strong); background: rgba(13, 17, 22, 0.55);
+    color: var(--marfil); font: inherit; font-size: 1rem;
+    transition: border-color 0.3s var(--ease);
+  }
+  .field select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--arena) 50%), linear-gradient(135deg, var(--arena) 50%, transparent 50%); background-position: calc(100% - 1.25rem) 55%, calc(100% - 0.9rem) 55%; background-size: 0.35rem 0.35rem; background-repeat: no-repeat; padding-right: 2.5rem; }
+  .field select option { background: var(--carbon); }
+  .field input::placeholder, .field textarea::placeholder { color: var(--piedra); }
+  .field input:hover, .field select:hover, .field textarea:hover { border-color: var(--arena); }
+  .field [aria-invalid='true'] { border-color: #d98b6a; }
+  .form-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; margin-top: 0.5rem; }
+  .form-status { font-size: 0.9375rem; color: var(--arena); }
+  @media (max-width: 880px) {
+    .diag-grid, .diag-form { grid-template-columns: 1fr; }
+    .diag-copy :global(.diag-iso) { display: none; }
+  }
+
+  /* FOOTER */
+  .site-footer { border-top: 1px solid var(--line); padding-block: 3.5rem; }
+  .footer-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 2rem; align-items: start; }
+  .footer-logo { width: 190px; height: auto; display: block; }
+  .footer-tag { margin-top: 1rem; font-family: var(--serif); font-style: italic; font-weight: 300; font-size: 1.25rem; color: var(--arena); }
+  .footer-nav { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; justify-content: flex-end; }
+  .footer-nav a { color: var(--arena); text-decoration: none; font-size: 0.9375rem; }
+  .footer-nav a:hover { color: var(--marfil); }
+  .footer-copy { grid-column: 1 / -1; font-size: 0.8125rem; padding-top: 2rem; border-top: 1px solid var(--line); }
+  @media (max-width: 680px) {
+    .footer-grid { grid-template-columns: 1fr; }
+    .footer-nav { justify-content: flex-start; }
+  }
+</style>
