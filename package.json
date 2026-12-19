@@ -11,7 +11,8 @@
     "preview": "astro preview",
     "astro": "astro",
     "albumes": "node scripts/albumes.mjs",
-    "deploy": "astro build && wrangler pages deploy dist --project-name au-studio --branch main --commit-dirty=true"
+    "deploy": "astro build && wrangler pages deploy dist --project-name au-studio --branch main --commit-dirty=true",
+    "publicar": "node scripts/publicar.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",

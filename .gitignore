@@ -33,3 +33,6 @@ worker-configuration.d.ts
 !.dev.vars.example
 !.env.example
 .cloudflare/
+.albumes-cache.json
+logs/
+.publicar.lock
