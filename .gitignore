@@ -22,3 +22,14 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Álbumes generados por scripts/albumes.mjs (se publican directo a Cloudflare, no van en git)
+public/albumes/
+.wrangler/
+
+worker-configuration.d.ts
+
+.dev.vars*
+!.dev.vars.example
+!.env.example
+.cloudflare/

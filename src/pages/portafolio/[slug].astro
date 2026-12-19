@@ -1,0 +1,144 @@
+---
+import Base from '../../layouts/Base.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import PageTransition from '../../components/PageTransition.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import WhatsAppFab from '../../components/WhatsAppFab.astro';
+import { albumes, type Album, fotoUrl, portadaDe, albumUrl } from '../../data/albumes';
+
+export function getStaticPaths() {
+  return albumes.map((album, i) => ({
+    params: { slug: album.slug },
+    props: { album, prev: albumes[(i - 1 + albumes.length) % albumes.length], next: albumes[(i + 1) % albumes.length] },
+  }));
+}
+
+interface Props { album: Album; prev: Album; next: Album }
+const { album, prev, next } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const portada = portadaDe(album);
+const tipo: Record<string, string> = { Bodas: 'Boda', 'XV años': 'XV años', Bautizos: 'Bautizo', Familiares: 'Otro evento' };
+const cotizar = `${base}/?evento=${encodeURIComponent(tipo[album.cat] ?? 'Otro evento')}#cotizar`;
+const vecinos = [{ etiqueta: 'Álbum anterior', a: prev }, { etiqueta: 'Siguiente álbum', a: next }];
+---
+<Base
+  title={`${album.titulo} | Portafolio AU Studio`}
+  description={`${album.titulo}: álbum completo de ${album.fotos.length} fotos. ${album.cat} fotografiados por AU Studio.`}
+>
+  <link rel="preload" as="image" href={fotoUrl(album.slug, portada.n)} slot="head" />
+  <PageTransition />
+  <SiteHeader />
+
+  <main id="contenido">
+    <section class="al-hero" style={`--tono:${portada.c}`}>
+      <div class="al-cover" data-drift>
+        <img src={fotoUrl(album.slug, portada.n)} alt="" width={portada.w} height={portada.h} fetchpriority="high" />
+      </div>
+      <div class="wrap al-hero-inner">
+        <a class="al-back glass" href={`${base}/portafolio/`}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M20 12H5M10 6l-6 6 6 6"/></svg>
+          Todos los álbumes
+        </a>
+        <div class="al-card glass">
+          <p class="label">{album.cat}</p>
+          <h1 class="display al-title" data-split>{album.titulo}</h1>
+          <p class="al-meta"><span>{album.fotos.length}</span> fotos · Álbum completo</p>
+          <a class="btn" href={cotizar}>Cotizar un evento así</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="al-gallery" aria-label={`Fotos de ${album.titulo}`}>
+      <div class="wrap">
+        <ul class="masonry" role="list" data-lb-group>
+          {album.fotos.map((f, i) => (
+            <li>
+              <button
+                type="button"
+                class="ph reveal"
+                style={`background:${f.c}`}
+                data-lb-item
+                data-full={fotoUrl(album.slug, f.n)}
+                data-cat={album.titulo}
+                aria-label={`Ver foto ${i + 1} de ${album.fotos.length} en grande`}
+              >
+                <img src={fotoUrl(album.slug, f.n, 'sm')} alt={`${album.titulo}, foto ${i + 1}`} width={f.w} height={f.h} loading={i < 6 ? 'eager' : 'lazy'} decoding="async" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <nav class="al-next" aria-label="Más álbumes">
+      <div class="wrap al-next-grid">
+        {vecinos.map(({ etiqueta, a }) => {
+          const p = portadaDe(a);
+          return (
+            <a href={albumUrl(a.slug)} class="al-next-link">
+              <span class="al-next-img reveal" data-drift style={`background:${p.c}`}>
+                <img src={fotoUrl(a.slug, p.n, 'sm')} alt="" width={p.w} height={p.h} loading="lazy" />
+              </span>
+              <span class="al-next-txt glass">
+                <span class="label">{etiqueta}</span>
+                <span class="al-next-title">{a.titulo}</span>
+              </span>
+            </a>
+          );
+        })}
+      </div>
+    </nav>
+  </main>
+
+  <SiteFooter />
+  <Lightbox />
+  <WhatsAppFab />
+
+  <script>
+    import '../../scripts/motion';
+    import '../../scripts/lightbox';
+  </script>
+</Base>
+
+<style>
+  /* PORTADA DEL ÁLBUM */
+  .al-hero { position: relative; min-height: 92svh; display: grid; align-items: end; overflow: hidden; isolation: isolate; }
+  .al-cover { position: absolute; inset: 0; z-index: -2; overflow: hidden; background: var(--tono); }
+  .al-cover img { position: absolute; inset: -8% 0; width: 100%; height: 116%; object-fit: cover; }
+  .al-hero::after {
+    content: ''; position: absolute; inset: 0; z-index: -1;
+    background: linear-gradient(180deg, rgba(13, 17, 22, 0.55) 0%, rgba(13, 17, 22, 0.1) 35%, rgba(13, 17, 22, 0.85) 100%);
+  }
+  .al-hero-inner { display: grid; gap: 1.5rem; padding-block: 8rem clamp(2rem, 5vw, 3.5rem); }
+  .al-back {
+    justify-self: start; display: inline-flex; align-items: center; gap: 0.6rem;
+    padding: 0.6rem 1rem; border-radius: 999px; font-size: 0.875rem; color: var(--marfil); text-decoration: none;
+  }
+  .al-back svg { width: 1.1rem; height: 1.1rem; }
+  .al-card { max-width: 40rem; display: grid; gap: 1rem; padding: clamp(1.5rem, 3vw, 2.25rem); border-radius: 14px; }
+  .al-title { font-size: clamp(2.75rem, 6vw, 5rem); }
+  .al-meta { color: var(--arena); font-size: 0.9375rem; }
+  .al-meta span { color: var(--marfil); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .al-card .btn { justify-self: start; margin-top: 0.5rem; }
+
+  /* GALERÍA COMPLETA */
+  .al-gallery { padding-block: clamp(3rem, 7vw, 5.5rem); }
+  .masonry { list-style: none; margin: 0; padding: 0; columns: 3 300px; column-gap: clamp(0.6rem, 1.4vw, 1.1rem); }
+  .masonry li { break-inside: avoid; margin-bottom: clamp(0.6rem, 1.4vw, 1.1rem); }
+  .ph { display: block; width: 100%; padding: 0; border: 0; border-radius: 4px; overflow: hidden; cursor: zoom-in; }
+  .ph img { display: block; width: 100%; height: auto; transition: transform 1s var(--ease), filter 0.6s var(--ease); }
+  @media (hover: hover) { .ph:hover img { transform: scale(1.04); filter: brightness(1.05); } }
+  @media (max-width: 600px) { .masonry { columns: 2; } }
+
+  /* SIGUIENTE ÁLBUM */
+  .al-next { border-top: 1px solid var(--line); padding-block: clamp(3rem, 7vw, 5rem); }
+  .al-next-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1rem, 2vw, 1.75rem); }
+  .al-next-link { position: relative; display: block; color: inherit; text-decoration: none; border-radius: 6px; }
+  .al-next-img { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 6px; overflow: hidden; }
+  .al-next-img img { position: absolute; inset: -8% 0; width: 100%; height: 116%; object-fit: cover; }
+  .al-next-txt { position: absolute; left: 1rem; bottom: 1rem; display: grid; gap: 0.25rem; padding: 0.9rem 1.15rem; border-radius: 10px; transition: transform 0.6s var(--ease); }
+  .al-next-title { font-family: var(--serif); font-size: clamp(1.4rem, 2.4vw, 2rem); line-height: 1.1; }
+  @media (hover: hover) { .al-next-link:hover .al-next-txt { transform: translateY(-6px); } }
+  @media (max-width: 680px) { .al-next-grid { grid-template-columns: 1fr; } }
+</style>

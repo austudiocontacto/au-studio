@@ -1,0 +1,89 @@
+---
+import Base from '../../layouts/Base.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import PageTransition from '../../components/PageTransition.astro';
+import AlbumCard from '../../components/AlbumCard.astro';
+import WhatsAppFab from '../../components/WhatsAppFab.astro';
+import { albumes, categoriasAlbum, totalFotos } from '../../data/albumes';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const cats = categoriasAlbum.filter((c) => albumes.some((a) => a.cat === c));
+const n = (x: number) => x.toLocaleString('es-MX');
+---
+<Base
+  title="Portafolio de eventos | AU Studio"
+  description={`${albumes.length} álbumes completos de bodas, XV años, bautizos y sesiones familiares: ${n(totalFotos)} fotos de eventos reales por AU Studio.`}
+>
+  <PageTransition />
+  <SiteHeader />
+
+  <main id="contenido">
+    <section class="pf-hero">
+      <div class="wrap">
+        <p class="label" data-rise>Portafolio</p>
+        <h1 class="display pf-title" data-split>Cada evento, completo.</h1>
+        <div class="pf-sub">
+          <p class="lead" data-rise>
+            No solo una selección: aquí están los álbumes completos de eventos reales que hemos cubierto.
+            Elige uno y recórrelo foto por foto.
+          </p>
+          <dl class="pf-stats" data-rise>
+            <div><dt>Álbumes</dt><dd>{albumes.length}</dd></div>
+            <div><dt>Fotos</dt><dd>{n(totalFotos)}</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="pf-albums" aria-label="Álbumes">
+      <div class="wrap">
+        <div class="filters glass" role="group" aria-label="Filtrar por tipo de evento" data-filter-group="#albumes">
+          <button type="button" class="filter" data-filter="todos" aria-pressed="true">Todos <span>{albumes.length}</span></button>
+          {cats.map((c) => (
+            <button type="button" class="filter" data-filter={c} aria-pressed="false">{c} <span>{albumes.filter((a) => a.cat === c).length}</span></button>
+          ))}
+        </div>
+
+        <ul class="album-grid" id="albumes" role="list">
+          {albumes.map((a, i) => <AlbumCard album={a} eager={i < 3} />)}
+        </ul>
+      </div>
+    </section>
+
+    <section class="pf-cta">
+      <div class="wrap pf-cta-inner">
+        <h2 class="h2" data-split>¿Te imaginas tu evento así?</h2>
+        <a class="btn" href={`${base}/#cotizar`}>Cotizar mi evento</a>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter />
+  <WhatsAppFab />
+
+  <script>
+    import '../../scripts/motion';
+  </script>
+</Base>
+
+<style>
+  .pf-hero { padding-block: clamp(9rem, 16vw, 13rem) clamp(2.5rem, 5vw, 4rem); }
+  .pf-title { font-size: clamp(3.5rem, 10vw, 9rem); margin-top: 1.25rem; }
+  .pf-sub { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 2rem 4rem; margin-top: 2.5rem; }
+  .pf-stats { display: flex; gap: 2.5rem; margin: 0; }
+  .pf-stats div { display: grid; gap: 0.2rem; }
+  .pf-stats dt { font-size: 0.8125rem; color: var(--piedra); }
+  .pf-stats dd { margin: 0; font-family: var(--serif); font-size: clamp(2.5rem, 4vw, 3.5rem); line-height: 1; color: var(--cobre); font-variant-numeric: lining-nums tabular-nums; }
+
+  .pf-albums { padding-bottom: clamp(5rem, 10vw, 8rem); }
+  .filters {
+    position: sticky; top: 6rem; z-index: 20;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  @media (max-width: 560px) { .filters { top: 5.25rem; } }
+
+  .pf-cta { border-top: 1px solid var(--line); padding-block: clamp(4rem, 9vw, 7rem); }
+  .pf-cta-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2rem; }
+</style>

@@ -1,0 +1,27 @@
+---
+// Transición entre páginas tipo diafragma de cámara: el obturador se cierra hacia el punto cobre
+// del isotipo y se vuelve a abrir en la página nueva. Lo anima src/scripts/motion.ts.
+---
+<div class="shutter" data-shutter aria-hidden="true">
+  <span class="shutter-dot"></span>
+</div>
+<script is:inline>
+  // Evita un parpadeo: si venimos de una transición, el obturador empieza cerrado.
+  if (sessionStorage.getItem('au-shutter') === '1' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.setAttribute('data-shutter-closed', '');
+  }
+</script>
+
+<style is:global>
+  .shutter {
+    position: fixed; inset: 0; z-index: 200; pointer-events: none;
+    background: var(--carbon);
+    clip-path: circle(0% at var(--sx, 50%) var(--sy, 50%));
+    display: grid; place-items: center;
+  }
+  html[data-shutter-closed] .shutter { clip-path: circle(150% at 50% 50%); }
+  .shutter-dot {
+    width: 18px; height: 18px; border-radius: 50%; background: var(--cobre);
+    transform: scale(0); box-shadow: 0 0 40px 8px rgba(183, 120, 85, 0.35);
+  }
+</style>

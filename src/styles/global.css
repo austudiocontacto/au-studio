@@ -16,6 +16,12 @@
   --cobre-boton: #965e3f;
   --cobre-boton-hover: #8a5538;
 
+  /* Efecto glass */
+  --glass-bg: rgba(20, 28, 38, 0.42);
+  --glass-border: rgba(244, 239, 230, 0.12);
+  --glass-blur: blur(18px) saturate(150%);
+  --glass-shadow: 0 10px 40px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(244, 239, 230, 0.06);
+
   --line: rgba(212, 199, 184, 0.16);
   --line-strong: rgba(212, 199, 184, 0.34);
 
@@ -161,3 +167,46 @@ section { position: relative; }
     scroll-behavior: auto !important;
   }
 }
+
+/* Superficie glass reutilizable */
+.glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
+}
+
+/* Revelado tipo "push up": las fotos suben desde una máscara (lo anima motion.ts) */
+.reveal { overflow: hidden; }
+.reveal > img { transform-origin: 50% 60%; }
+
+/* Grano de película muy sutil sobre toda la página */
+body::after {
+  content: ''; position: fixed; inset: -50%; z-index: 150; pointer-events: none; opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grano 1.2s steps(6) infinite;
+}
+@keyframes grano {
+  0% { transform: translate(0, 0); } 20% { transform: translate(-3%, 2%); } 40% { transform: translate(2%, -3%); }
+  60% { transform: translate(-2%, -1%); } 80% { transform: translate(3%, 2%); } 100% { transform: translate(0, 0); }
+}
+@media (prefers-reduced-motion: reduce) { body::after { animation: none; } }
+
+/* Filtros en píldora (portada y portafolio) */
+.filters { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.35rem; border-radius: 999px; }
+.filter {
+  display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.6rem; padding: 0.5rem 1.1rem;
+  border: 0; border-radius: 999px; background: none; color: var(--arena); cursor: pointer;
+  font: 500 0.9375rem/1 var(--sans);
+  transition: background-color 0.35s var(--ease), color 0.35s var(--ease);
+}
+.filter span { font-size: 0.75rem; opacity: 0.65; font-variant-numeric: tabular-nums; }
+.filter:hover { color: var(--marfil); }
+.filter[aria-pressed='true'] { background: var(--marfil); color: var(--carbon); }
+
+/* Rejilla de álbumes */
+.album-grid { margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1rem, 2vw, 1.75rem); }
+.album-grid > [hidden] { display: none; }
+@media (max-width: 960px) { .album-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .album-grid { grid-template-columns: 1fr; } }

@@ -9,7 +9,9 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "albumes": "node scripts/albumes.mjs",
+    "deploy": "astro build && wrangler pages deploy dist --project-name au-studio --branch main --commit-dirty=true"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
@@ -20,6 +22,7 @@
     "lenis": "^1.3.32"
   },
   "devDependencies": {
-    "potrace": "^2.1.8"
+    "potrace": "^2.1.8",
+    "wrangler": "^4.176.0"
   }
 }

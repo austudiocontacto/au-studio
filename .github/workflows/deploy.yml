@@ -1,8 +1,11 @@
-name: Publicar en GitHub Pages
+name: Redirigir GitHub Pages a Cloudflare
 
+# La web se publica en Cloudflare Pages (npm run deploy). Esta dirección antigua
+# (austudiocontacto.github.io/au-studio) solo redirige a la nueva.
 on:
   push:
     branches: [main]
+    paths: ['redirect/**', '.github/workflows/deploy.yml']
   workflow_dispatch:
 
 permissions:
@@ -15,19 +18,15 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: withastro/action@v3
-        with:
-          node-version: 24
   deploy:
-    needs: build
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: redirect
       - id: deployment
         uses: actions/deploy-pages@v4

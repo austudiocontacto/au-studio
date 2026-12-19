@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { contacto } from '../data/site';
+import PageTransition from '../components/PageTransition.astro';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const actualizado = '18 de diciembre de 2026';
@@ -9,6 +10,7 @@ const actualizado = '18 de diciembre de 2026';
   title="Aviso de privacidad | AU Studio"
   description="Aviso de privacidad de AU Studio: qué datos recabamos en el diagnóstico de proyecto, para qué los usamos y cómo ejercer tus derechos ARCO."
 >
+  <PageTransition />
   <header class="legal-header">
     <div class="wrap legal-header-inner">
       <a href={`${base}/`} class="brand" aria-label="AU Studio, volver al inicio" translate="no">
@@ -89,6 +91,9 @@ const actualizado = '18 de diciembre de 2026';
   </main>
 
   <footer class="wrap legal-footer muted">© {new Date().getFullYear()} AU Studio. Estudio Creativo &amp; Digital.</footer>
+  <script>
+    import '../scripts/motion';
+  </script>
 </Base>
 
 <style>

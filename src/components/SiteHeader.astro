@@ -1,0 +1,61 @@
+---
+// Encabezado con efecto glass. En la portada usa anclas; en otras páginas enlaza a la portada.
+interface Props { home?: boolean }
+const { home = false } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const a = (id: string) => (home ? `#${id}` : `${base}/#${id}`);
+const path = Astro.url.pathname;
+const enPortafolio = path.includes('/portafolio');
+---
+<header class="site-header" data-header>
+  <div class="wrap header-inner">
+    <a href={home ? '#inicio' : `${base}/`} class="brand" aria-label="AU Studio, ir al inicio" translate="no">
+      <img src={`${base}/brand/imagotipo.png`} alt="AU Studio, Estudio Creativo & Digital" width="720" height="224" fetchpriority="high" />
+    </a>
+    <nav aria-label="Principal" class="nav">
+      <a href={`${base}/portafolio/`} aria-current={enPortafolio ? 'page' : undefined}>Portafolio</a>
+      <a href={a('paquetes')}>Paquetes</a>
+      <a href={a('proceso')}>Proceso</a>
+      <a href={a('preguntas')}>Preguntas</a>
+    </nav>
+    <a class="btn header-cta" href={a('cotizar')}>Cotizar<span class="cta-extra"> mi evento</span></a>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: fixed; inset: 0.75rem 0 auto; z-index: 50; pointer-events: none;
+  }
+  .header-inner {
+    pointer-events: auto;
+    display: flex; align-items: center; gap: 2rem; min-height: 4.25rem;
+    padding-inline: 1.25rem 0.6rem; border-radius: 999px;
+    border: 1px solid transparent;
+    transition: background-color 0.6s var(--ease), border-color 0.6s var(--ease), box-shadow 0.6s var(--ease), backdrop-filter 0.6s var(--ease);
+  }
+  .site-header[data-scrolled] .header-inner {
+    background: var(--glass-bg);
+    border-color: var(--glass-border);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-shadow);
+  }
+  .brand img { display: block; width: 158px; height: auto; }
+  .nav { display: flex; gap: 0.25rem; margin-left: auto; }
+  .nav a {
+    position: relative; padding: 0.55rem 0.95rem; border-radius: 999px;
+    font-size: 0.875rem; color: var(--arena); text-decoration: none;
+    transition: color 0.3s var(--ease), background-color 0.3s var(--ease);
+  }
+  .nav a:hover { color: var(--marfil); background: rgba(244, 239, 230, 0.06); }
+  .nav a[aria-current='page'] { color: var(--marfil); background: rgba(244, 239, 230, 0.1); }
+  .header-cta { min-height: 2.9rem; padding: 0.75rem 1.25rem; border-radius: 999px; }
+  @media (max-width: 880px) {
+    .site-header { inset: 0.5rem 0 auto; }
+    .header-inner { gap: 1rem; padding-left: 1rem; }
+    .nav { display: none; }
+    .header-cta { margin-left: auto; white-space: nowrap; }
+    .cta-extra { display: none; }
+    .brand img { width: 136px; }
+  }
+</style>
