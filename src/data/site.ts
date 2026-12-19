@@ -7,9 +7,10 @@ export const contacto = {
   // Teléfono secundario
   telefono: '523327963109',
   telefonoVisible: '33 2796 3109',
-  correo: '',
-  instagram: '',
-  ciudad: '',
+  correo: 'austudio.contacto@gmail.com',
+  instagram: 'https://www.instagram.com/austudio_gdl',
+  instagramVisible: '@austudio_gdl',
+  ciudad: 'Zapopan, Jalisco',
 };
 
 export type Ruta = {
@@ -138,24 +139,28 @@ export const pilares = [
 ];
 
 // Paquetes de cobertura Fotografía + Video (precios MXN, actualizados +$1,400)
+// Incluido en todos los paquetes de eventos
+export const incluidoSiempre = ['Dron', 'Caballete', 'Sesión previa'];
+export const entregaDias = 10;
+
 export const coberturas = [
   {
     nombre: 'Esencial',
     precio: 9200,
     resumen: 'Cobertura práctica y elegante para eventos sociales.',
-    items: ['4 horas de cobertura', '1 fotógrafo', '1 videógrafo', '40 fotos editadas digitales', 'Video highlight', '1 reel vertical', 'Entrega digital'],
+    items: ['4 horas de cobertura', '1 fotógrafo', '1 videógrafo', '40 fotos editadas digitales', 'Video highlight', '1 reel vertical', 'Dron', 'Caballete', 'Sesión previa', 'Entrega digital'],
   },
   {
     nombre: 'Intermedio',
     precio: 14200,
     resumen: 'Cobertura equilibrada y completa para eventos importantes.',
-    items: ['7 horas de cobertura', '1 fotógrafo', '1 videógrafo', '80 fotos editadas digitales', '80 impresas 7x5', 'Video highlight 3–5 min', '1 reel vertical', 'Entrega digital'],
+    items: ['7 horas de cobertura', '1 fotógrafo', '1 videógrafo', '80 fotos editadas digitales', '80 impresas 7x5', 'Video highlight 3–5 min', '1 reel vertical', 'Dron', 'Caballete', 'Sesión previa', 'Entrega digital'],
   },
   {
     nombre: 'Premium',
     precio: 20200,
     resumen: 'La cobertura más completa para conservar cada momento.',
-    items: ['10 horas de cobertura', '1 fotógrafo', '1 videógrafo', '120 fotos editadas digitales', '120 impresas 7x5', 'Video highlight 4–6 min', '2 reels verticales', 'Entrega digital'],
+    items: ['10 horas de cobertura', '1 fotógrafo', '1 videógrafo', '120 fotos editadas digitales', '120 impresas 7x5', 'Video highlight 4–6 min', '2 reels verticales', 'Dron', 'Caballete', 'Sesión previa', 'Entrega digital'],
   },
 ];
 
@@ -171,12 +176,14 @@ export const proceso = [
 
 // Preguntas frecuentes (FAQ base oficial, Fase 4 y 5 del Documento Maestro)
 export const faq = [
+  { q: '¿En cuánto tiempo entregan las fotos y el video?', a: 'Entregamos tu material en 10 días hábiles después del evento: fotos editadas, video highlight y reels, listos para compartir.' },
+  { q: '¿Qué incluyen todos los paquetes?', a: 'Todos los paquetes de fotografía y video incluyen dron, caballete y sesión previa, además de fotógrafo y videógrafo durante la cobertura.' },
   { q: '¿Los paquetes tienen precios fijos?', a: 'No necesariamente. Cada paquete funciona como ruta base; la inversión depende del alcance, la complejidad, los tiempos y los entregables. Los paquetes de fotografía y video para eventos sí tienen precio publicado.' },
   { q: '¿Puedo contratar solo una parte?', a: 'Sí. Los paquetes orientan, no limitan. Si tu necesidad es puntual, estructuramos una propuesta específica.' },
   { q: '¿Puedo combinar paquetes?', a: 'Sí. Muchas soluciones funcionan mejor integrando más de una ruta, cuando el proyecto lo requiere.' },
-  { q: '¿Cómo sé qué paquete me conviene?', a: 'Iniciando el Diagnóstico de Proyecto. Con tus respuestas te recomendamos la ruta que mejor se ajusta a lo que quieres lograr.' },
+  { q: '¿Cómo sé qué paquete me conviene?', a: 'Usa el cotizador: cuéntanos el tipo de evento, la fecha y lo que imaginas, y te recomendamos el paquete que mejor se ajusta. Si no estás seguro, elige “Ayúdenme a elegir”.' },
   { q: '¿Se pueden desarrollar por etapas?', a: 'Sí. Podemos priorizar una fase inicial y preparar la evolución posterior de tu marca o proyecto.' },
-  { q: '¿Qué pasa si no encuentro exactamente lo que necesito?', a: 'Elige “No sé exactamente qué necesito” en el diagnóstico o escríbenos directamente por WhatsApp; te ayudamos a definirlo.' },
+  { q: '¿Qué pasa si no encuentro exactamente lo que necesito?', a: 'Escríbenos por WhatsApp con los detalles de tu evento y armamos una propuesta a tu medida.' },
 ];
 
 // Eventos sociales: tipos para el cotizador y proceso de trabajo
@@ -187,5 +194,5 @@ export const procesoEventos = [
   { paso: 'Te enviamos la propuesta', texto: 'Paquete recomendado, alcance y detalles por WhatsApp.' },
   { paso: 'Confirmamos fecha', texto: 'Revisamos horarios, momentos clave y locaciones.' },
   { paso: 'Cubrimos tu evento', texto: 'Fotógrafo y videógrafo presentes en cada momento importante.' },
-  { paso: 'Entregamos', texto: 'Fotos editadas, video highlight y reels listos para compartir.' },
+  { paso: 'Entregamos', texto: 'En 10 días hábiles: fotos editadas, video highlight y reels listos para compartir.' },
 ];

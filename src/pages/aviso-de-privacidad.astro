@@ -4,11 +4,11 @@ import { contacto } from '../data/site';
 import PageTransition from '../components/PageTransition.astro';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const actualizado = '18 de diciembre de 2026';
+const actualizado = '19 de diciembre de 2026';
 ---
 <Base
   title="Aviso de privacidad | AU Studio"
-  description="Aviso de privacidad de AU Studio: qué datos recabamos en el diagnóstico de proyecto, para qué los usamos y cómo ejercer tus derechos ARCO."
+  description="Aviso de privacidad de AU Studio: qué datos recabamos al cotizar tu evento, para qué los usamos y cómo ejercer tus derechos ARCO."
 >
   <PageTransition />
   <header class="legal-header">
@@ -29,7 +29,8 @@ const actualizado = '18 de diciembre de 2026';
       <p>
         AU Studio, Estudio Creativo &amp; Digital (en adelante, “AU Studio”), es responsable del tratamiento de los
         datos personales que nos compartes, conforme a la Ley Federal de Protección de Datos Personales en
-        Posesión de los Particulares. Puedes contactarnos por WhatsApp al{' '}
+        Posesión de los Particulares, con domicilio en {contacto.ciudad}, México. Puedes contactarnos por correo en{' '}
+        <a href={`mailto:${contacto.correo}`}>{contacto.correo}</a>, por WhatsApp al{' '}
         <a href={`https://wa.me/${contacto.whatsapp}`} target="_blank" rel="noopener">{contacto.whatsappVisible}</a>{' '}
         o por teléfono al <a href={`tel:+${contacto.telefono}`}>{contacto.telefonoVisible}</a>.
       </p>
@@ -38,12 +39,12 @@ const actualizado = '18 de diciembre de 2026';
     <section>
       <h2>Qué datos recabamos</h2>
       <p>
-        Cuando inicias un diagnóstico de proyecto o nos escribes, podemos recabar: tu nombre, el nombre de tu empresa o
-        proyecto, el tipo de solución que te interesa, una fecha tentativa, la descripción de tu proyecto y tu número de
-        WhatsApp o teléfono. No solicitamos datos personales sensibles ni datos financieros a través de este sitio.
+        Cuando usas el cotizador o nos escribes, podemos recabar: tu nombre, el tipo de evento, la fecha y el lugar del
+        evento, el número aproximado de invitados, el paquete que te interesa, los detalles que nos compartas y tu
+        número de WhatsApp, teléfono o correo. No solicitamos datos personales sensibles ni datos financieros a través de este sitio.
       </p>
       <p>
-        El formulario de diagnóstico no guarda información en este sitio: al enviarlo se abre WhatsApp con tu mensaje,
+        El cotizador no guarda información en este sitio: al enviarlo se abre WhatsApp con tu mensaje,
         y solo lo recibimos si tú decides enviarlo.
       </p>
     </section>
@@ -53,7 +54,7 @@ const actualizado = '18 de diciembre de 2026';
       <p>Finalidades necesarias para atender tu solicitud:</p>
       <ul>
         <li>Responder tus mensajes y entender tu necesidad.</li>
-        <li>Preparar un diagnóstico, una recomendación o una cotización.</li>
+        <li>Preparar la cotización y la propuesta para tu evento.</li>
         <li>Dar seguimiento a la propuesta y, en su caso, a la prestación del servicio contratado.</li>
       </ul>
       <p>Finalidad adicional, que puedes rechazar en cualquier momento:</p>
@@ -75,8 +76,9 @@ const actualizado = '18 de diciembre de 2026';
       <h2>Tus derechos ARCO</h2>
       <p>
         Tienes derecho a acceder a tus datos, rectificarlos, cancelarlos u oponerte a su uso (derechos ARCO), así como a
-        revocar tu consentimiento. Para ejercerlos, envíanos tu solicitud por WhatsApp al
-        {' '}<a href={`https://wa.me/${contacto.whatsapp}`} target="_blank" rel="noopener">{contacto.whatsappVisible}</a>, indicando tu nombre,
+        revocar tu consentimiento. Para ejercerlos, envíanos tu solicitud por correo a{' '}
+        <a href={`mailto:${contacto.correo}`}>{contacto.correo}</a> o por WhatsApp al{' '}
+        <a href={`https://wa.me/${contacto.whatsapp}`} target="_blank" rel="noopener">{contacto.whatsappVisible}</a>, indicando tu nombre,
         el derecho que deseas ejercer y los datos a los que se refiere. Te responderemos en un plazo máximo de 20 días hábiles.
       </p>
     </section>

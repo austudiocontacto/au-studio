@@ -38,7 +38,7 @@ const jsonLd = {
       image: new URL(`${base}/og-image.png`, Astro.site).href,
       telephone: `+${contacto.whatsapp}`,
       priceRange: `${mxn(desde)} MXN+`,
-      ...(contacto.ciudad ? { areaServed: contacto.ciudad } : {}),
+      ...(contacto.ciudad ? { areaServed: contacto.ciudad, address: { '@type': 'PostalAddress', addressLocality: 'Zapopan', addressRegion: 'Jalisco', addressCountry: 'MX' } } : {}),
       ...(contacto.correo ? { email: contacto.correo } : {}),
       ...(contacto.instagram ? { sameAs: [contacto.instagram] } : {}),
       contactPoint: [
@@ -131,7 +131,7 @@ const jsonLd = {
       <div class="wrap">
         <div class="section-head">
           <h2 class="h2" data-split>Paquetes de fotografía y video</h2>
-          <p class="lead">Para bodas, XV años, bautizos y eventos especiales. Todos incluyen fotógrafo y videógrafo. Precios en pesos mexicanos.</p>
+          <p class="lead">Para bodas, XV años, bautizos y eventos especiales. Todos incluyen fotógrafo, videógrafo, dron, caballete y sesión previa. Precios en pesos mexicanos.</p>
         </div>
 
         <div class="pack-grid">
@@ -201,6 +201,18 @@ const jsonLd = {
             <div>
               <dt>Teléfono</dt>
               <dd><a class="link" href={`tel:+${contacto.telefono}`}>{contacto.telefonoVisible}</a></dd>
+            </div>
+            <div>
+              <dt>Correo</dt>
+              <dd><a class="link" href={`mailto:${contacto.correo}`}>{contacto.correo}</a></dd>
+            </div>
+            <div>
+              <dt>Instagram</dt>
+              <dd><a class="link" href={contacto.instagram} target="_blank" rel="noopener">{contacto.instagramVisible}</a></dd>
+            </div>
+            <div>
+              <dt>Ubicación</dt>
+              <dd>{contacto.ciudad}</dd>
             </div>
           </dl>
         </div>

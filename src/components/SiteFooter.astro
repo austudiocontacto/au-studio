@@ -19,8 +19,10 @@ const year = new Date().getFullYear();
       <a href={a('preguntas')}>Preguntas</a>
       <a href={`https://wa.me/${contacto.whatsapp}`} target="_blank" rel="noopener">WhatsApp {contacto.whatsappVisible}</a>
       <a href={`tel:+${contacto.telefono}`}>Tel. {contacto.telefonoVisible}</a>
+      <a href={`mailto:${contacto.correo}`}>{contacto.correo}</a>
+      <a href={contacto.instagram} target="_blank" rel="noopener">Instagram {contacto.instagramVisible}</a>
     </nav>
-    <p class="muted footer-copy">© {year} AU Studio. Estudio Creativo &amp; Digital. <a href={`${base}/aviso-de-privacidad/`}>Aviso de privacidad</a></p>
+    <p class="muted footer-copy">© {year} AU Studio. Estudio Creativo &amp; Digital. {contacto.ciudad}. <a href={`${base}/aviso-de-privacidad/`}>Aviso de privacidad</a></p>
   </div>
 </footer>
 
