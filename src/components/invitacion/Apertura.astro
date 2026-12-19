@@ -1,0 +1,130 @@
+---
+// Apertura de la invitación: cada evento abre distinto.
+// Boda: sobre con sello de lacre. XV años: telón con brillos. Bautizo: nubes que se apartan.
+import Ornamento from './Ornamento.astro';
+interface Props { tipo: 'boda' | 'xv' | 'bautizo'; monograma: string; nombres: string; encabezado: string }
+const { tipo, monograma, nombres, encabezado } = Astro.props;
+---
+<div class={`ap ap--${tipo}`} data-apertura role="dialog" aria-modal="true" aria-label={`Invitación: ${encabezado}`}>
+  {tipo === 'boda' && (
+    <div class="ap-escena">
+      <p class="ap-para">Para <strong data-g-nombre>ti</strong></p>
+      <button class="sobre" type="button" data-abrir aria-label="Abrir la invitación">
+        <span class="sobre-fondo"></span>
+        <span class="sobre-carta">
+          <span class="carta-k">{encabezado}</span>
+          <span class="carta-n">{nombres}</span>
+        </span>
+        <span class="sobre-bolsa"></span>
+        <span class="sobre-solapa"></span>
+        <span class="sello" data-sello>
+          <span class="sello-mitad sello-mitad--a"></span>
+          <span class="sello-mitad sello-mitad--b"></span>
+          <span class="sello-m">{monograma}</span>
+        </span>
+      </button>
+      <p class="ap-hint">Toca el sello para abrir</p>
+    </div>
+  )}
+
+  {tipo === 'xv' && (
+    <div class="ap-escena">
+      <div class="telon telon--i" data-telon="i"></div>
+      <div class="telon telon--d" data-telon="d"></div>
+      <div class="telon-centro" data-centro>
+        <Ornamento tipo="corona" class="telon-corona" />
+        <p class="telon-m">{monograma}</p>
+        <p class="ap-para">Para <strong data-g-nombre>ti</strong></p>
+        <button class="ap-btn" type="button" data-abrir>Abrir el telón</button>
+      </div>
+      <canvas class="ap-brillos" data-ap-brillos aria-hidden="true"></canvas>
+    </div>
+  )}
+
+  {tipo === 'bautizo' && (
+    <div class="ap-escena">
+      <div class="cielo"></div>
+      {[
+        ['n1', -1], ['n2', 1], ['n3', -1], ['n4', 1], ['n5', -1], ['n6', 1], ['n7', -1], ['n8', 1],
+      ].map(([id, lado]) => (
+        <svg class={`nube nube--${id}`} data-nube={lado} viewBox="0 0 200 90" aria-hidden="true">
+          <path d="M30 78 H170 A22 22 0 0 0 166 34 A34 34 0 0 0 104 22 A28 28 0 0 0 52 36 A21 21 0 0 0 30 78 Z" />
+        </svg>
+      ))}
+      <div class="cielo-centro" data-centro>
+        <Ornamento tipo="paloma" class="cielo-paloma" />
+        <p class="cielo-m">{monograma}</p>
+        <p class="ap-para">Para <strong data-g-nombre>ti</strong></p>
+        <button class="ap-btn" type="button" data-abrir>Abrir mi invitación</button>
+      </div>
+    </div>
+  )}
+</div>
+
+<style>
+  .ap { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; overflow: hidden; }
+  .ap-escena { position: absolute; inset: 0; display: grid; place-items: center; }
+  .ap-para { font-family: var(--serif-i); font-size: 1.35rem; text-align: center; }
+  .ap-para strong { font-style: italic; font-weight: 500; }
+  .ap-hint { font-size: 0.8125rem; letter-spacing: 0.08em; opacity: 0.7; animation: latido 2.4s ease-in-out infinite; }
+  .ap-btn { min-height: 3rem; padding: 0.8rem 1.6rem; border-radius: 999px; font: 600 0.9375rem/1 var(--sans); cursor: pointer; transition: transform 0.15s ease; }
+  .ap-btn:active { transform: scale(0.97); }
+  @keyframes latido { 50% { opacity: 0.35; } }
+
+  /* ---------- Boda: sobre ---------- */
+  .ap--boda {
+    background-color: var(--i-fondo); color: var(--i-tinta);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.3 0 0 0 0 0.25 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .ap--boda .ap-escena { grid-template-rows: auto auto auto; align-content: center; gap: 1.75rem; }
+  .sobre { position: relative; width: min(84vw, 25rem); aspect-ratio: 1.45; border: 0; padding: 0; background: none; cursor: pointer; perspective: 1400px; }
+  .sobre > span { position: absolute; inset: 0; }
+  .sobre-fondo { background: #e8e0d2; border-radius: 6px; box-shadow: 0 30px 60px -28px rgba(40, 36, 28, 0.45); }
+  .sobre-carta { inset: 6% 7% 8% !important; background: var(--i-papel); border-radius: 4px; display: grid; place-content: start center; padding-top: 14%; text-align: center; gap: 0.3rem; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06); visibility: hidden; }
+  .carta-k { font-size: 0.6875rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--i-tenue); }
+  .carta-n { font-family: var(--script-i); font-size: clamp(1.8rem, 7vw, 2.6rem); line-height: 1.1; color: var(--i-tinta); }
+  .sobre-bolsa { background: linear-gradient(160deg, #efe8dc, #e3dacb); clip-path: polygon(0 32%, 50% 66%, 100% 32%, 100% 100%, 0 100%); border-radius: 6px; z-index: 2; }
+  .sobre-bolsa::before { content: ''; position: absolute; inset: 0; background: linear-gradient(20deg, rgba(0,0,0,.05), transparent 40%); clip-path: polygon(0 32%, 50% 66%, 0 100%); }
+  .sobre-solapa { background: linear-gradient(180deg, #e6ddcd, #ddd2bf); clip-path: polygon(0 0, 100% 0, 50% 62%); transform-origin: 50% 0; z-index: 3; border-radius: 6px 6px 0 0; backface-visibility: hidden; }
+  .sello { position: absolute !important; inset: auto !important; left: 50% !important; top: 62% !important; width: 5rem; height: 5rem; transform: translate(-50%, -50%); z-index: 4; display: grid; place-items: center; }
+  .sello-mitad { position: absolute; inset: 0; background: radial-gradient(circle at 38% 32%, #9b3b3b, #6e2222 62%, #571a1a); border-radius: 46% 54% 50% 50% / 52% 48% 52% 48%; box-shadow: 0 4px 10px rgba(60, 10, 10, 0.35), inset 0 0 0 5px rgba(0, 0, 0, 0.12); }
+  .sello-mitad--a { clip-path: polygon(0 0, 56% 0, 44% 100%, 0 100%); }
+  .sello-mitad--b { clip-path: polygon(56% 0, 100% 0, 100% 100%, 44% 100%); }
+  .sello-m { position: relative; font-family: var(--script-i); font-size: 1.55rem; color: #f3d9c4; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.3); pointer-events: none; }
+  .sobre:focus-visible { outline: 2px solid var(--i-acento); outline-offset: 8px; border-radius: 8px; }
+
+  /* ---------- XV: telón ---------- */
+  .ap--xv { background: #0e1630; color: #f4f6fb; }
+  .telon { position: absolute; top: 0; bottom: 0; width: 51%; will-change: transform;
+    background:
+      linear-gradient(90deg, rgba(0,0,0,.35), transparent 12%, transparent 88%, rgba(0,0,0,.35)),
+      repeating-linear-gradient(90deg, #1b2b5a 0, #2c4384 4%, #22366c 7%, #15224a 10%);
+  }
+  .telon::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1.25rem; background: repeating-linear-gradient(90deg, #cdd6e6 0 3px, transparent 3px 7px); opacity: 0.55; }
+  .telon--i { left: 0; transform-origin: 0 0; }
+  .telon--d { right: 0; transform-origin: 100% 0; }
+  .telon-centro { position: relative; z-index: 2; display: grid; justify-items: center; gap: 0.9rem; text-align: center; padding: 2rem; }
+  .telon-centro :global(.telon-corona) { width: 5rem; color: #dfe7f5; }
+  .telon-m { font-family: var(--script-i); font-size: clamp(5rem, 22vw, 8rem); line-height: 0.8; color: #fff; text-shadow: 0 0 30px rgba(170, 205, 240, 0.55); }
+  .ap--xv .ap-btn { background: #f4f6fb; color: #0e1630; border: 0; box-shadow: 0 0 0 6px rgba(244, 246, 251, 0.12); }
+  .ap-brillos { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
+
+  /* ---------- Bautizo: nubes ---------- */
+  .ap--bautizo { color: var(--i-tinta); }
+  .cielo { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 30%, #ffffff, #dce9f6 55%, #bcd3ea); }
+  .nube { position: absolute; fill: #fff; filter: drop-shadow(0 14px 22px rgba(80, 110, 150, 0.18)); will-change: transform; }
+  .nube--n1 { width: 70vmax; left: -28vmax; top: -6vmax; }
+  .nube--n2 { width: 64vmax; right: -26vmax; top: 4vmax; }
+  .nube--n3 { width: 58vmax; left: -22vmax; top: 30%; }
+  .nube--n4 { width: 66vmax; right: -24vmax; top: 38%; }
+  .nube--n5 { width: 72vmax; left: -26vmax; bottom: -12vmax; }
+  .nube--n6 { width: 70vmax; right: -28vmax; bottom: -16vmax; }
+  .nube--n7 { width: 40vmax; left: 10%; top: 12%; opacity: 0.9; }
+  .nube--n8 { width: 44vmax; right: 6%; bottom: 14%; opacity: 0.9; }
+  .cielo-centro { position: relative; z-index: 2; display: grid; justify-items: center; gap: 0.75rem; text-align: center; padding: 1.75rem 2rem; border-radius: 28px; background: rgba(255, 255, 255, 0.55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .cielo-centro :global(.cielo-paloma) { width: 5.5rem; color: var(--i-acento); }
+  .cielo-m { font-family: var(--script-i); font-size: clamp(3.4rem, 14vw, 5rem); line-height: 0.9; color: var(--i-acento); }
+  .ap--bautizo .ap-btn { background: var(--i-acento); color: #fff; border: 0; }
+
+  @media (prefers-reduced-motion: reduce) { .ap-hint { animation: none; } }
+</style>

@@ -1,13 +1,10 @@
 // Invitación digital (demo): personaliza con el invitado del enlace, cuenta regresiva,
 // confirmación de asistencia, pase con QR y parallax suave con GSAP + ScrollTrigger + Lenis.
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Lenis from 'lenis';
 import QRCode from 'qrcode';
 import type { Invitado } from '../data/invitaciones';
 import { cargar, guardar, alCambiar } from './invitados';
+import { lenis, iniciarExperiencia, alCambiarCifra } from './experiencia';
 
-gsap.registerPlugin(ScrollTrigger);
 const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s)!;
 const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => Array.from(r.querySelectorAll<T>(s));
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -144,38 +141,16 @@ const meta = new Date(D.fecha).getTime();
 const celdas = Object.fromEntries($$('[data-c]').map((el) => [el.dataset.c!, el]));
 const tic = () => {
   const r = Math.max(0, meta - Date.now());
-  celdas.d.textContent = String(Math.floor(r / 864e5));
-  celdas.h.textContent = String(Math.floor(r / 36e5) % 24);
-  celdas.m.textContent = String(Math.floor(r / 6e4) % 60);
-  celdas.s.textContent = String(Math.floor(r / 1e3) % 60);
+  alCambiarCifra(celdas.d, String(Math.floor(r / 864e5)));
+  alCambiarCifra(celdas.h, String(Math.floor(r / 36e5) % 24));
+  alCambiarCifra(celdas.m, String(Math.floor(r / 6e4) % 60));
+  alCambiarCifra(celdas.s, String(Math.floor(r / 1e3) % 60));
 };
 tic(); setInterval(tic, 1000);
-
-/* ---------- Movimiento ---------- */
-let lenis: Lenis | null = null;
-if (!reduce) {
-  lenis = new Lenis({ duration: 1.1, smoothWheel: true });
-  lenis.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add((t) => lenis!.raf(t * 1000));
-  gsap.ticker.lagSmoothing(0);
-
-  // Entrada de la portada: un solo momento orquestado
-  gsap.from('[data-in]', { y: 28, opacity: 0, duration: 1.3, ease: 'expo.out', stagger: 0.12, delay: 0.15 });
-  // Parallax: la foto de portada baja más lento que el texto
-  gsap.to('[data-parallax]', { yPercent: 18, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-  gsap.to('.hero-copy', { yPercent: -30, opacity: 0.2, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-  // Galería: cada foto se desplaza dentro de su marco
-  $$('[data-drift] img').forEach((img) => gsap.fromTo(img, { yPercent: -6 }, { yPercent: 6, ease: 'none',
-    scrollTrigger: { trigger: img.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } }));
-}
-$<HTMLAnchorElement>('.hero-down').addEventListener('click', (e) => {
-  e.preventDefault();
-  const t = $('#bienvenida');
-  if (lenis) lenis.scrollTo(t); else t.scrollIntoView();
-});
 
 /* ---------- Inicio ---------- */
 llenarSelector();
 pintar();
+iniciarExperiencia();
 // Si el panel cambia algo (por ejemplo, asigna mesa), la invitación se actualiza sola
 alCambiar(D.slug, () => { lista = cargar(D.slug, D.invitados); llenarSelector(); pintar(); });

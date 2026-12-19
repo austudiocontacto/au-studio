@@ -1,0 +1,117 @@
+---
+// Ilustraciones de línea para las invitaciones. Los trazos usan pathLength=1 para dibujarse
+// con la animación (stroke-dashoffset de 1 a 0) cuando entran en pantalla.
+interface Props {
+  tipo: 'rama' | 'ramillete' | 'estrella' | 'nube' | 'paloma' | 'arco' | 'separador' | 'anillos' | 'copa' | 'iglesia' | 'corona';
+  class?: string;
+  espejo?: boolean;
+}
+const { tipo, class: cls = '', espejo = false } = Astro.props;
+
+// Rama orgánica: tallo curvo con hojas alternadas, generada con un poco de geometría
+function rama(largo = 220, hojas = 9, curva = 38) {
+  const p = (t: number) => {
+    const x = t * largo;
+    const y = Math.sin(t * Math.PI) * -curva + t * 8;
+    return [x, y] as const;
+  };
+  const tallo = Array.from({ length: 41 }, (_, k) => p(k / 40)).map(([x, y], k) => `${k ? 'L' : 'M'}${x.toFixed(1)} ${(y + 60).toFixed(1)}`).join(' ');
+  const piezas: string[] = [];
+  for (let k = 1; k <= hojas; k++) {
+    const t = k / (hojas + 1);
+    const [x, y] = p(t);
+    const [x2, y2] = p(t + 0.01);
+    const ang = Math.atan2(y2 - y, x2 - x);
+    const lado = k % 2 ? 1 : -1;
+    const tam = 26 * (1 - t * 0.45);
+    const a = ang + lado * 0.95;
+    const tipX = x + Math.cos(a) * tam, tipY = y + Math.sin(a) * tam;
+    const n = 0.42 * tam;
+    const c1x = (x + tipX) / 2 + Math.cos(a + Math.PI / 2) * n, c1y = (y + tipY) / 2 + Math.sin(a + Math.PI / 2) * n;
+    const c2x = (x + tipX) / 2 - Math.cos(a + Math.PI / 2) * n, c2y = (y + tipY) / 2 - Math.sin(a + Math.PI / 2) * n;
+    const f = (v: number) => v.toFixed(1);
+    piezas.push(`M${f(x)} ${f(y + 60)} Q${f(c1x)} ${f(c1y + 60)} ${f(tipX)} ${f(tipY + 60)} Q${f(c2x)} ${f(c2y + 60)} ${f(x)} ${f(y + 60)}`);
+    // Vena central
+    piezas.push(`M${f(x)} ${f(y + 60)} L${f(x + (tipX - x) * 0.7)} ${f(y + 60 + (tipY - y) * 0.7)}`);
+  }
+  // Botón final
+  const [ex, ey] = p(1);
+  piezas.push(`M${(ex + 5).toFixed(1)} ${(ey + 60).toFixed(1)} a5 5 0 1 1 -10 0 a5 5 0 1 1 10 0`);
+  return { tallo, piezas, w: largo + 12, h: 120 };
+}
+
+const estrella = (cx: number, cy: number, r: number) =>
+  `M${cx} ${cy - r} C${cx + r * 0.12} ${cy - r * 0.12} ${cx + r * 0.12} ${cy - r * 0.12} ${cx + r} ${cy} C${cx + r * 0.12} ${cy + r * 0.12} ${cx + r * 0.12} ${cy + r * 0.12} ${cx} ${cy + r} C${cx - r * 0.12} ${cy + r * 0.12} ${cx - r * 0.12} ${cy + r * 0.12} ${cx - r} ${cy} C${cx - r * 0.12} ${cy - r * 0.12} ${cx - r * 0.12} ${cy - r * 0.12} ${cx} ${cy - r}Z`;
+
+const r = rama();
+const r2 = rama(150, 6, 24);
+---
+{tipo === 'rama' && (
+  <svg class={`orn ${cls}`} viewBox={`-6 0 ${r.w} ${r.h}`} aria-hidden="true" style={espejo ? 'transform:scaleX(-1)' : undefined}>
+    <path d={r.tallo} pathLength="1" />
+    {r.piezas.map((d) => <path d={d} pathLength="1" />)}
+  </svg>
+)}
+{tipo === 'ramillete' && (
+  <svg class={`orn ${cls}`} viewBox="0 0 320 140" aria-hidden="true">
+    <g transform="translate(160 20) rotate(28)"><g transform="translate(0 -60)">{[r2.tallo, ...r2.piezas].map((d) => <path d={d} pathLength="1" />)}</g></g>
+    <g transform="translate(160 20) scale(-1 1) rotate(28)"><g transform="translate(0 -60)">{[r2.tallo, ...r2.piezas].map((d) => <path d={d} pathLength="1" />)}</g></g>
+    <path d="M160 14 a9 9 0 1 1 -0.1 0 M160 6 c4 6 4 10 0 14 c-4 -4 -4 -8 0 -14" pathLength="1" />
+  </svg>
+)}
+{tipo === 'separador' && (
+  <svg class={`orn ${cls}`} viewBox="0 0 240 24" aria-hidden="true">
+    <path d="M10 12 H100 M140 12 H230" pathLength="1" />
+    <path d={estrella(120, 12, 9)} pathLength="1" />
+  </svg>
+)}
+{tipo === 'estrella' && (
+  <svg class={`orn ${cls}`} viewBox="0 0 40 40" aria-hidden="true"><path d={estrella(20, 20, 18)} pathLength="1" /></svg>
+)}
+{tipo === 'arco' && (
+  <svg class={`orn ${cls}`} viewBox="0 0 300 420" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M14 410 V150 A136 136 0 0 1 286 150 V410" pathLength="1" />
+    <path d="M26 410 V152 A124 124 0 0 1 274 152 V410" pathLength="1" />
+    <path d={estrella(150, 22, 10)} pathLength="1" />
+  </svg>
+)}
+{tipo === 'nube' && (
+  <svg class={`orn ${cls}`} viewBox="0 0 200 90" aria-hidden="true">
+    <path d="M30 78 H170 A22 22 0 0 0 166 34 A34 34 0 0 0 104 22 A28 28 0 0 0 52 36 A21 21 0 0 0 30 78 Z" pathLength="1" />
+  </svg>
+)}
+{tipo === 'paloma' && (
+  <svg class={`orn ${cls}`} viewBox="0 0 120 90" aria-hidden="true">
+    <path d="M14 52 C30 50 44 54 54 60 C62 46 66 30 64 10 C78 22 84 40 80 58 C92 54 102 46 108 36 C108 54 96 70 76 74 C66 80 50 82 36 78 L24 84 L28 74 C22 70 16 62 14 52 Z" pathLength="1" />
+    <path d="M14 52 L4 50 L12 56" pathLength="1" />
+    <circle cx="22" cy="55" r="1.6" />
+  </svg>
+)}
+{tipo === 'anillos' && (
+  <svg class={`orn ${cls}`} viewBox="0 0 64 48" aria-hidden="true">
+    <circle cx="24" cy="28" r="14" pathLength="1" /><circle cx="40" cy="28" r="14" pathLength="1" />
+    <path d={estrella(40, 10, 5)} pathLength="1" />
+  </svg>
+)}
+{tipo === 'copa' && (
+  <svg class={`orn ${cls}`} viewBox="0 0 64 48" aria-hidden="true">
+    <path d="M14 6 H28 C28 18 25 23 21 24 C17 23 14 18 14 6 Z M21 24 V40 M15 40 H27" pathLength="1" />
+    <path d="M36 6 H50 C50 18 47 23 43 24 C39 23 36 18 36 6 Z M43 24 V40 M37 40 H49" pathLength="1" />
+  </svg>
+)}
+{tipo === 'iglesia' && (
+  <svg class={`orn ${cls}`} viewBox="0 0 64 56" aria-hidden="true">
+    <path d="M32 4 V12 M28 8 H36 M20 52 V26 L32 14 L44 26 V52 M12 52 V34 H20 M44 34 H52 V52 M8 52 H56 M28 52 V42 A4 4 0 0 1 36 42 V52" pathLength="1" />
+  </svg>
+)}
+{tipo === 'corona' && (
+  <svg class={`orn ${cls}`} viewBox="0 0 80 48" aria-hidden="true">
+    <path d="M8 40 L14 14 L28 28 L40 6 L52 28 L66 14 L72 40 Z M10 44 H70" pathLength="1" />
+    <circle cx="40" cy="6" r="2.5" /><circle cx="14" cy="14" r="2" /><circle cx="66" cy="14" r="2" />
+  </svg>
+)}
+
+<style>
+  .orn { display: block; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+  .orn circle:not([pathLength]) { fill: currentColor; stroke: none; }
+</style>

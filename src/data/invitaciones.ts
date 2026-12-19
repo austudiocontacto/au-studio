@@ -19,6 +19,9 @@ export type Invitacion = {
   tipo: string;
   encabezado: string;
   nombres: string;
+  monograma: string;
+  cita: string; // frase grande entre fotos
+  musica: { archivo: string; titulo: string; autor: string };
   saludo: string; // cómo se nombra a quien festeja en los textos ("los novios")
   frase: string;
   familia: { titulo: string; nombres: string[] }[];
@@ -112,6 +115,9 @@ export const invitaciones: Invitacion[] = [
     tipo: 'Boda',
     encabezado: 'Nuestra boda',
     nombres: 'Mariana & Andrés',
+    monograma: 'M&A',
+    cita: 'El amor no se mira, se siente.',
+    musica: { archivo: 'boda.mp3', titulo: 'Wedding Piano', autor: 'PaulYudin' },
     saludo: 'los novios',
     frase: 'Hay momentos que se viven una vez y se recuerdan para siempre. Queremos que el nuestro tenga tu sonrisa.',
     familia: [
@@ -152,6 +158,9 @@ export const invitaciones: Invitacion[] = [
     tipo: 'XV años',
     encabezado: 'Mis XV años',
     nombres: 'Valentina',
+    monograma: 'V',
+    cita: 'Quince años, mil sueños y una noche para recordar.',
+    musica: { archivo: 'xv.mp3', titulo: 'Victorian Love Waltz', autor: 'LunarBoomMusic' },
     saludo: 'la quinceañera',
     frase: 'Hoy cierro una etapa llena de sueños y abro otra con ilusión. Me encantaría que estuvieras conmigo en esta noche tan especial.',
     familia: [
@@ -192,6 +201,9 @@ export const invitaciones: Invitacion[] = [
     tipo: 'Bautizo',
     encabezado: 'Mi bautizo',
     nombres: 'Emiliano',
+    monograma: 'E',
+    cita: 'Un pequeño gran milagro que hoy celebramos con fe.',
+    musica: { archivo: 'bautizo.mp3', titulo: 'Music Box Sleep Lullaby', autor: 'Tunetank' },
     saludo: 'la familia',
     frase: 'Con mucha alegría queremos compartir contigo el día en que Emiliano recibe el sacramento del bautismo.',
     familia: [
