@@ -178,3 +178,14 @@ export const faq = [
   { q: '¿Se pueden desarrollar por etapas?', a: 'Sí. Podemos priorizar una fase inicial y preparar la evolución posterior de tu marca o proyecto.' },
   { q: '¿Qué pasa si no encuentro exactamente lo que necesito?', a: 'Elige “No sé exactamente qué necesito” en el diagnóstico o escríbenos directamente por WhatsApp; te ayudamos a definirlo.' },
 ];
+
+// Eventos sociales: tipos para el cotizador y proceso de trabajo
+export const tiposEvento = ['Boda', 'XV años', 'Bautizo', 'Primera comunión', 'Otro evento'];
+
+export const procesoEventos = [
+  { paso: 'Nos cuentas tu evento', texto: 'Tipo de evento, fecha, lugar y lo que imaginas.' },
+  { paso: 'Te enviamos la propuesta', texto: 'Paquete recomendado, alcance y detalles por WhatsApp.' },
+  { paso: 'Confirmamos fecha', texto: 'Revisamos horarios, momentos clave y locaciones.' },
+  { paso: 'Cubrimos tu evento', texto: 'Fotógrafo y videógrafo presentes en cada momento importante.' },
+  { paso: 'Entregamos', texto: 'Fotos editadas, video highlight y reels listos para compartir.' },
+];

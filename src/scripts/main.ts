@@ -5,6 +5,8 @@ import Lenis from 'lenis';
 gsap.registerPlugin(ScrollTrigger);
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = <T extends Element = HTMLElement>(s: string, root: ParentNode = document) => root.querySelector<T>(s);
+const $$ = <T extends Element = HTMLElement>(s: string, root: ParentNode = document) => Array.from(root.querySelectorAll<T>(s));
 
 /* Scroll suave (Lenis) sincronizado con ScrollTrigger */
 let lenis: Lenis | null = null;
@@ -16,10 +18,10 @@ if (!reduceMotion) {
 }
 
 /* Anclas: desplazamiento suave con compensación del header */
-document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => {
+$$<HTMLAnchorElement>('a[href^="#"]').forEach((a) => {
   a.addEventListener('click', (e) => {
     const id = a.getAttribute('href')!;
-    const target = id.length > 1 ? document.querySelector<HTMLElement>(id) : null;
+    const target = id.length > 1 ? $(id) : null;
     if (!target) return;
     e.preventDefault();
     if (lenis) lenis.scrollTo(target, { offset: id === '#inicio' ? 0 : -72 });
@@ -29,50 +31,29 @@ document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => {
 });
 
 /* Header con fondo al hacer scroll */
-const header = document.querySelector<HTMLElement>('[data-header]');
-ScrollTrigger.create({
-  start: 40,
-  onToggle: (self) => header?.toggleAttribute('data-scrolled', self.isActive),
-});
+const header = $('[data-header]');
+ScrollTrigger.create({ start: 40, onToggle: (self) => header?.toggleAttribute('data-scrolled', self.isActive) });
 
-/* Momento de entrada: las curvas del Núcleo Vivo aparecen y el punto enciende */
 if (!reduceMotion) {
-  const sweep = document.querySelector('.iso-sweep');
-  const dot = document.querySelector('.hero-iso .iso-dot');
+  /* Entrada: las fotos de la portada aparecen en capas y luego el texto */
   const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-  if (sweep) tl.fromTo(sweep, { attr: { 'stroke-dashoffset': 1 } }, { attr: { 'stroke-dashoffset': 0 }, duration: 2.2, ease: 'power2.inOut' }, 0.15);
-  if (dot) tl.fromTo(dot, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 1.1, ease: 'power2.out' }, 1.35);
-  tl.from('[data-hero-title]', { y: 28, opacity: 0, duration: 1.3 }, 0.25)
-    .from('[data-hero-item]', { y: 18, opacity: 0, duration: 1, stagger: 0.12 }, 0.6)
-    .from('.hero-caption', { opacity: 0, duration: 1.2 }, 1.9);
-
-  /* Líneas que recorren los pilares al hacer scroll */
-  gsap.utils.toArray<HTMLElement>('.pillar-rule').forEach((rule) => {
-    gsap.fromTo(rule, { scaleX: 0 }, {
-      scaleX: 1, ease: 'none',
-      scrollTrigger: { trigger: rule, start: 'top 90%', end: 'top 45%', scrub: 0.6 },
-    });
-  });
+  tl.from('.hero-photo', { opacity: 0, y: 40, scale: 0.96, duration: 1.4, stagger: 0.18 }, 0.1)
+    .from('[data-hero-title]', { y: 28, opacity: 0, duration: 1.3 }, 0.25)
+    .from('[data-hero-item]', { y: 18, opacity: 0, duration: 1, stagger: 0.12 }, 0.55);
 
   /* PARALLAX — capas a distinta velocidad (solo transform/opacity, con scrub) */
-  const hero = document.querySelector('.hero');
+  const hero = $('.hero');
   if (hero) {
     const heroScroll = { trigger: hero, start: 'top top', end: 'bottom top', scrub: true };
-    // El isotipo baja más lento que el texto: se queda "atrás" en profundidad
-    gsap.to('[data-hero-layer]', { yPercent: 28, ease: 'none', scrollTrigger: heroScroll });
-    gsap.to('[data-hero-copy]', { yPercent: -12, opacity: 0.25, ease: 'none', scrollTrigger: heroScroll });
+    // Cada foto de la portada se mueve a su propia velocidad
+    $$('.hero-photo').forEach((photo) => {
+      gsap.to(photo, { yPercent: Number(photo.dataset.depth) || 0, ease: 'none', scrollTrigger: heroScroll });
+    });
+    gsap.to('[data-hero-copy]', { yPercent: -10, opacity: 0.3, ease: 'none', scrollTrigger: heroScroll });
   }
 
-  // Verbos grandes de los pilares: se desplazan más rápido que su contenido
-  gsap.utils.toArray<HTMLElement>('.pillar-verb').forEach((verb) => {
-    gsap.fromTo(verb, { yPercent: 22 }, {
-      yPercent: -22, ease: 'none',
-      scrollTrigger: { trigger: verb.closest('.pillar'), start: 'top bottom', end: 'bottom top', scrub: true },
-    });
-  });
-
   // Capas genéricas: data-speed = desplazamiento en yPercent a lo largo de su sección
-  gsap.utils.toArray<HTMLElement>('[data-speed]').forEach((layer) => {
+  $$('[data-speed]').forEach((layer) => {
     const speed = Number(layer.dataset.speed) || 0;
     gsap.fromTo(layer, { yPercent: -speed }, {
       yPercent: speed, rotate: speed * 0.6, ease: 'none',
@@ -80,77 +61,163 @@ if (!reduceMotion) {
     });
   });
 
-  // Encabezados de sección: leve desfase respecto al resto
-  gsap.utils.toArray<HTMLElement>('.section-head, .pillars-intro').forEach((head) => {
+  // Galería: las columnas se desfasan levemente al hacer scroll
+  const gallery = $('[data-gallery]');
+  if (gallery) {
+    gsap.fromTo(gallery, { y: 60 }, {
+      y: -30, ease: 'none',
+      scrollTrigger: { trigger: gallery, start: 'top bottom', end: 'bottom top', scrub: true },
+    });
+  }
+
+  // Encabezados de sección y verbos grandes
+  $$('.section-head, .more-head').forEach((head) => {
     gsap.fromTo(head, { y: 40 }, {
       y: -20, ease: 'none',
       scrollTrigger: { trigger: head, start: 'top bottom', end: 'bottom top', scrub: true },
     });
   });
-
-  // Isotipo del diagnóstico
-  const diagIso = document.querySelector('.diag-iso');
-  if (diagIso) gsap.fromTo(diagIso, { yPercent: 40 }, {
-    yPercent: -40, ease: 'none',
-    scrollTrigger: { trigger: '#diagnostico', start: 'top bottom', end: 'bottom top', scrub: true },
+  $$('.more-verb').forEach((verb, i) => {
+    gsap.fromTo(verb, { yPercent: 30 + i * 15 }, {
+      yPercent: -20, ease: 'none',
+      scrollTrigger: { trigger: verb.closest('.more'), start: 'top bottom', end: 'bottom top', scrub: true },
+    });
   });
 }
 
-/* Selector de necesidades */
-const needs = document.querySelectorAll<HTMLButtonElement>('[data-need]');
-const routes = document.querySelectorAll<HTMLElement>('[data-route]');
-function showRoute(id: string) {
-  needs.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.need === id)));
-  routes.forEach((r) => {
-    const on = r.dataset.route === id;
-    if (on && r.hidden) {
-      r.hidden = false;
-      if (!reduceMotion) gsap.fromTo(r, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' });
-    } else if (!on) r.hidden = true;
-  });
-}
-needs.forEach((b) => b.addEventListener('click', () => showRoute(b.dataset.need!)));
-
-/* Botones que preseleccionan una ruta en el diagnóstico */
-const form = document.querySelector<HTMLFormElement>('[data-diag]');
-const select = form?.querySelector<HTMLSelectElement>('select[name="ruta"]');
-const msg = form?.querySelector<HTMLTextAreaElement>('textarea[name="mensaje"]');
-document.querySelectorAll<HTMLElement>('[data-pick]').forEach((el) => {
-  el.addEventListener('click', () => {
-    if (select) select.value = el.dataset.pick!;
-    if (msg && el.dataset.pack && !msg.value) msg.value = `Me interesa el Paquete ${el.dataset.pack} de fotografía + video.`;
+/* ---------- Portafolio: filtros ---------- */
+const filters = $$<HTMLButtonElement>('[data-filter]');
+const items = $$('.gallery-item');
+filters.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const f = btn.dataset.filter!;
+    filters.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    const show = items.filter((it) => f === 'todos' || it.dataset.cat === f);
+    items.forEach((it) => (it.hidden = !show.includes(it)));
+    if (!reduceMotion) gsap.fromTo(show, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.03, ease: 'power2.out' });
+    ScrollTrigger.refresh();
   });
 });
 
-/* Diagnóstico: valida y abre WhatsApp con el brief */
+/* ---------- Portafolio: visor ---------- */
+const lb = $<HTMLDialogElement>('[data-lightbox]');
+if (lb) {
+  const lbImg = $<HTMLImageElement>('[data-lb-img]', lb)!;
+  const lbAlt = $('[data-lb-alt]', lb)!;
+  const lbCat = $('[data-lb-cat]', lb)!;
+  const lbCount = $('[data-lb-count]', lb)!;
+  let list: HTMLButtonElement[] = [];
+  let idx = 0;
+  let opener: HTMLElement | null = null;
+
+  const show = (i: number) => {
+    idx = (i + list.length) % list.length;
+    const b = list[idx];
+    lbImg.src = b.dataset.full!;
+    lbImg.alt = b.dataset.alt!;
+    lbAlt.textContent = b.dataset.alt!;
+    lbCat.textContent = b.dataset.cat!;
+    lbCount.textContent = `${idx + 1} / ${list.length}`;
+    if (!reduceMotion) gsap.fromTo(lbImg, { opacity: 0, scale: 0.985 }, { opacity: 1, scale: 1, duration: 0.45, ease: 'power2.out' });
+  };
+
+  $$<HTMLButtonElement>('.gallery-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      list = $$<HTMLButtonElement>('.gallery-item:not([hidden]) .gallery-btn');
+      opener = b;
+      show(list.indexOf(b));
+      lb.showModal();
+      lenis?.stop();
+    });
+  });
+  $('[data-lb-prev]', lb)!.addEventListener('click', () => show(idx - 1));
+  $('[data-lb-next]', lb)!.addEventListener('click', () => show(idx + 1));
+  $('[data-lb-close]', lb)!.addEventListener('click', () => lb.close());
+  lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
+  lb.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') show(idx - 1);
+    if (e.key === 'ArrowRight') show(idx + 1);
+  });
+  lb.addEventListener('close', () => { lenis?.start(); opener?.focus(); });
+
+  // Deslizar con el dedo en el celular
+  let x0: number | null = null;
+  lb.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener('touchend', (e) => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 50) show(idx + (dx < 0 ? 1 : -1));
+    x0 = null;
+  });
+}
+
+/* ---------- Cotizador ---------- */
+const form = $<HTMLFormElement>('[data-quote]');
 if (form) {
-  const status = form.querySelector<HTMLElement>('[data-status]')!;
+  const mxn = (n: number) => '$' + n.toLocaleString('es-MX') + ' MXN';
+  const sum = (k: string) => $(`[data-sum="${k}"]`)!;
+  const status = $('[data-status]', form)!;
+  const fechaLarga = (v: string) =>
+    v ? new Date(v + 'T12:00:00').toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+
+  const leer = () => {
+    const d = new FormData(form);
+    const paquete = String(d.get('paquete') || '');
+    const precio = Number($<HTMLInputElement>('input[name="paquete"]:checked', form)?.dataset.precio || 0);
+    return {
+      evento: String(d.get('evento') || ''),
+      fecha: String(d.get('fecha') || ''),
+      lugar: String(d.get('lugar') || '').trim(),
+      invitados: String(d.get('invitados') || '').trim(),
+      nombre: String(d.get('nombre') || '').trim(),
+      mensaje: String(d.get('mensaje') || '').trim(),
+      paquete,
+      precio,
+    };
+  };
+
+  const actualizar = () => {
+    const q = leer();
+    sum('evento').textContent = q.evento;
+    sum('fecha').textContent = fechaLarga(q.fecha) || 'Por definir';
+    sum('paquete').textContent = q.paquete === 'ayuda' ? 'Recomendación' : q.paquete ? `Paquete ${q.paquete}` : 'Por elegir';
+    sum('total').textContent = q.precio ? mxn(q.precio) : q.paquete === 'ayuda' ? 'A cotizar' : '—';
+  };
+  form.addEventListener('input', actualizar);
+  form.addEventListener('change', actualizar);
+  actualizar();
+
+  // Botones "Cotizar con este paquete" preseleccionan el paquete
+  $$<HTMLElement>('[data-pack]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const r = $<HTMLInputElement>(`input[name="paquete"][value="${el.dataset.pack}"]`, form);
+      if (r) { r.checked = true; actualizar(); }
+    });
+  });
+
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const data = new FormData(form);
-    const nombre = form.querySelector<HTMLInputElement>('input[name="nombre"]')!;
-    const vacio = !String(data.get('nombre') || '').trim();
-    nombre.setAttribute('aria-invalid', String(vacio));
-    if (vacio) {
-      status.textContent = 'Escribe tu nombre para enviar el diagnóstico.';
+    const q = leer();
+    const nombre = $<HTMLInputElement>('input[name="nombre"]', form)!;
+    nombre.setAttribute('aria-invalid', String(!q.nombre));
+    if (!q.nombre) {
+      status.textContent = 'Escribe tu nombre para enviar la cotización.';
       nombre.focus();
       return;
     }
-    const ruta = select?.selectedOptions[0]?.textContent ?? '';
+    const paqueteTxt = q.paquete === 'ayuda' ? 'Quiero que me recomienden un paquete' : q.paquete ? `Paquete ${q.paquete} (${mxn(q.precio)})` : 'Aún no elijo paquete';
     const lineas = [
-      'Hola AU Studio, quiero iniciar un diagnóstico de proyecto.',
-      `Nombre: ${data.get('nombre')}`,
-      data.get('proyecto') ? `Empresa o proyecto: ${data.get('proyecto')}` : '',
-      `Quiero lograr: ${ruta}`,
-      data.get('fecha') ? `Fecha tentativa: ${data.get('fecha')}` : '',
-      data.get('mensaje') ? `Detalles: ${data.get('mensaje')}` : '',
+      'Hola AU Studio, quiero cotizar mi evento.',
+      `Nombre: ${q.nombre}`,
+      `Evento: ${q.evento}`,
+      q.fecha ? `Fecha: ${fechaLarga(q.fecha)}` : 'Fecha: por definir',
+      q.lugar ? `Lugar: ${q.lugar}` : '',
+      q.invitados ? `Invitados aprox.: ${q.invitados}` : '',
+      `Paquete: ${paqueteTxt}`,
+      q.mensaje ? `Detalles: ${q.mensaje}` : '',
     ].filter(Boolean);
     const numero = (form.dataset.wa || '').replace(/\D/g, '');
-    if (!numero) {
-      status.textContent = 'El número de WhatsApp aún no está configurado en el sitio.';
-      return;
-    }
     window.open(`https://wa.me/${numero}?text=${encodeURIComponent(lineas.join('\n'))}`, '_blank', 'noopener');
-    status.textContent = 'Abrimos WhatsApp con tu mensaje listo para enviar.';
+    status.textContent = 'Abrimos WhatsApp con tu cotización lista para enviar.';
   });
 }

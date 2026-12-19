@@ -53,10 +53,10 @@ const href = `https://wa.me/${contacto.whatsapp}?text=${texto}`;
 </style>
 
 <script>
-  // Aparece al dejar atrás la portada; se oculta en el diagnóstico, que ya tiene su propio envío por WhatsApp.
+  // Aparece al dejar atrás la portada; se oculta en el cotizador, que ya tiene su propio envío por WhatsApp.
   const fab = document.querySelector<HTMLElement>('[data-wa-fab]');
   const hero = document.querySelector('.hero');
-  const diag = document.querySelector('#diagnostico');
+  const diag = document.querySelector('#cotizar');
   if (fab) {
     let pastHero = !hero;
     let inDiag = false;
