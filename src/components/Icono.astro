@@ -6,7 +6,8 @@ export type NombreIcono =
   | 'horas' | 'fotografo' | 'videografo' | 'fotos' | 'impresas' | 'video' | 'reel'
   | 'dron' | 'caballete' | 'sesion' | 'entrega'
   | 'conversacion' | 'propuesta' | 'fecha'
-  | 'telefono' | 'correo' | 'instagram' | 'ubicacion';
+  | 'telefono' | 'correo' | 'instagram' | 'ubicacion'
+  | 'invitacion' | 'qr' | 'subir';
 
 interface Props { nombre: NombreIcono; class?: string; titulo?: string }
 const { nombre, class: cls = '', titulo } = Astro.props;
@@ -48,6 +49,12 @@ const ICONOS: Record<NombreIcono, [string, [number, number, number]]> = {
   // Instagram: cámara cuadrada; el núcleo ocupa el lugar del punto del visor
   instagram: ['M7.8 3.5h8.4c2.4 0 4.3 1.9 4.3 4.3v8.4c0 2.4-1.9 4.3-4.3 4.3H7.8c-2.4 0-4.3-1.9-4.3-4.3V7.8c0-2.4 1.9-4.3 4.3-4.3z M15.6 12a3.6 3.6 0 1 1-7.2 0 3.6 3.6 0 0 1 7.2 0z', [17, 7, 1.2]],
   // Ubicación: marcador con el núcleo al centro
+  // Invitación digital: celular con un sobre; el núcleo es el sello de lacre
+  invitacion: ['M7.5 2.8h9c.8 0 1.5.7 1.5 1.5v15.4c0 .8-.7 1.5-1.5 1.5h-9c-.8 0-1.5-.7-1.5-1.5V4.3c0-.8.7-1.5 1.5-1.5z M8.6 8.6h6.8v6.6H8.6z M8.6 8.9l3.4 2.5 3.4-2.5', [12, 12.4, 1.4]],
+  // Código QR: tres marcas de esquina y el núcleo al centro
+  qr: ['M4 4h5v5H4z M15 4h5v5h-5z M4 15h5v5H4z M15 15h2.2 M20 15v2.4 M15 18.6V20 M18.4 20H20 M12 4v3 M4 12h3 M17.2 12H20 M12 17.4V20', [12, 12, 1.9]],
+  // Subir fotos desde el celular
+  subir: ['M8 2.8h8c.8 0 1.5.7 1.5 1.5v15.4c0 .8-.7 1.5-1.5 1.5H8c-.8 0-1.5-.7-1.5-1.5V4.3c0-.8.7-1.5 1.5-1.5z M12 14.6V7.6 M9.2 10.4L12 7.6l2.8 2.8', [12, 18, 1.1]],
   ubicacion: ['M12 21s-6.6-5.9-6.6-11.1a6.6 6.6 0 0 1 13.2 0C18.6 15.1 12 21 12 21z', [12, 9.9, 2.2]],
 };
 

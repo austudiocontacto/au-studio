@@ -216,6 +216,22 @@ export const faq = [
   { q: '¿Qué pasa si no encuentro exactamente lo que necesito?', a: 'Escríbenos por WhatsApp con los detalles de tu evento y armamos una propuesta a tu medida.' },
 ];
 
+// Complementos para eventos: cada uno tiene su página en /<slug>/ y se puede sumar en el cotizador
+export const complementos = [
+  {
+    slug: 'invitacion-digital',
+    icono: 'invitacion',
+    nombre: 'Invitación digital',
+    resumen: 'Una invitación que tus invitados abren desde su celular, con los datos de tu evento, la ubicación y la confirmación de asistencia.',
+  },
+  {
+    slug: 'fotos-de-invitados',
+    icono: 'qr',
+    nombre: 'QR de fotos para mesas',
+    resumen: 'Códigos QR impresos para cada mesa: tus invitados suben las fotos que toman durante el evento y tú las recibes todas en un solo lugar.',
+  },
+] as const;
+
 // Eventos sociales: tipos para el cotizador y proceso de trabajo
 export const tiposEvento = ['Boda', 'XV años', 'Bautizo', 'Primera comunión', 'Otro evento'];
 

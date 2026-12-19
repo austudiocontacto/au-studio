@@ -6,6 +6,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const a = (id: string) => (home ? `#${id}` : `${base}/#${id}`);
 const path = Astro.url.pathname;
 const enPortafolio = path.includes('/portafolio');
+const enComplemento = path.includes('/invitacion-digital') || path.includes('/fotos-de-invitados');
 ---
 <header class="site-header" data-header>
   <div class="wrap header-inner">
@@ -15,6 +16,7 @@ const enPortafolio = path.includes('/portafolio');
     <nav aria-label="Principal" class="nav">
       <a href={`${base}/portafolio/`} aria-current={enPortafolio ? 'page' : undefined}>Portafolio</a>
       <a href={a('paquetes')}>Paquetes</a>
+      <a href={a('complementos')} aria-current={enComplemento ? 'page' : undefined}>Complementos</a>
       <a href={a('proceso')}>Proceso</a>
       <a href={a('preguntas')}>Preguntas</a>
     </nav>
@@ -49,7 +51,8 @@ const enPortafolio = path.includes('/portafolio');
   }
   .nav a:hover { color: var(--blanco); background: rgba(244, 246, 248, 0.06); }
   .nav a[aria-current='page'] { color: var(--blanco); background: rgba(244, 246, 248, 0.1); }
-  .header-cta { min-height: 2.9rem; padding: 0.75rem 1.25rem; border-radius: 999px; }
+  .header-cta { min-height: 2.9rem; padding: 0.75rem 1.25rem; border-radius: 999px; white-space: nowrap; }
+  @media (max-width: 1180px) { .cta-extra { display: none; } }
   @media (max-width: 880px) {
     .site-header { inset: 0.5rem 0 auto; }
     .header-inner { gap: 1rem; padding-left: 1rem; }

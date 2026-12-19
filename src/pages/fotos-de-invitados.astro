@@ -1,0 +1,54 @@
+---
+import ComplementoPagina from '../components/ComplementoPagina.astro';
+// Patrón decorativo con aspecto de código QR (no se puede escanear: es solo la vista previa)
+const N = 21;
+const esquina = (x: number, y: number) => {
+  for (const [cx, cy] of [[0, 0], [N - 7, 0], [0, N - 7]]) {
+    const dx = x - cx, dy = y - cy;
+    if (dx >= 0 && dx < 7 && dy >= 0 && dy < 7) return dx === 0 || dx === 6 || dy === 0 || dy === 6 || (dx >= 2 && dx <= 4 && dy >= 2 && dy <= 4) ? 1 : 0;
+  }
+  return -1;
+};
+const celdas: [number, number][] = [];
+for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+  const e = esquina(x, y);
+  const on = e === -1 ? ((x * 7 + y * 13 + x * y * 3) % 5 < 2 ? 1 : 0) : e;
+  if (on) celdas.push([x, y]);
+}
+---
+<ComplementoPagina
+  titulo="QR de fotos para mesas: tus invitados comparten sus fotos"
+  descripcion="Tarjetas con código QR para cada mesa de tu evento: tus invitados escanean y suben las fotos que toman, y tú las recibes todas en un solo lugar. AU Studio, Zapopan."
+  nombre="QR de fotos para mesas"
+  lead="En cada mesa, una tarjeta con un código QR. Tus invitados lo escanean con la cámara del celular, suben las fotos que van tomando y tú las recibes todas, reunidas en un solo lugar."
+  foto={{ slug: 'boda-carlos-y-kat', n: 12, alt: 'Invitadas de una boda posando con ramos de flores' }}
+  funciones={[
+    { icono: 'impresas', titulo: 'Tarjetas impresas para cada mesa', texto: 'Diseñadas con los nombres y colores de tu evento.' },
+    { icono: 'subir', titulo: 'Suben las fotos desde su celular', texto: 'Escanean el código con la cámara y comparten lo que fotografiaron.' },
+    { icono: 'fotos', titulo: 'Todas en un solo lugar', texto: 'Las fotos de tus invitados llegan a una misma carpeta conforme las suben.' },
+    { icono: 'fotografo', titulo: 'Más miradas de tu evento', texto: 'Nuestro equipo cubre los momentos clave; tus invitados, lo que pasa en cada mesa.' },
+  ]}
+  pasos={[
+    { titulo: 'Eliges el diseño', texto: 'Ajustamos la tarjeta a tu evento y al número de mesas.' },
+    { titulo: 'Imprimimos las tarjetas', texto: 'Te las entregamos listas para colocar en las mesas.' },
+    { titulo: 'Tus invitados escanean', texto: 'Durante el evento suben las fotos que toman con su celular.' },
+    { titulo: 'Recibes todas las fotos', texto: 'Al terminar, tienes reunido lo que vivieron tus invitados.' },
+  ]}
+>
+  <div slot="muestra" class="qr-card" aria-hidden="true">
+    <p class="qr-mesa">Mesa 7</p>
+    <svg class="qr-code" viewBox={`-1 -1 ${N + 2} ${N + 2}`} shape-rendering="crispEdges">
+      <rect x="-1" y="-1" width={N + 2} height={N + 2} fill="#f4f6f8" />
+      {celdas.map(([x, y]) => <rect x={x} y={y} width="1" height="1" fill="#0b0b0d" />)}
+      <circle cx={N / 2} cy={N / 2} r="1.6" fill="#e6291f" stroke="#f4f6f8" stroke-width="0.8" />
+    </svg>
+    <p class="qr-txt">Escanea y comparte tus fotos de la noche</p>
+  </div>
+</ComplementoPagina>
+
+<style>
+  .qr-card { display: grid; justify-items: center; gap: 0.7rem; padding: 1.25rem 1.1rem 1.1rem; border-radius: 0.6rem; background: #f4f6f8; color: var(--negro); text-align: center; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.75); }
+  .qr-mesa { font-family: var(--display); font-size: 2rem; line-height: 0.9; letter-spacing: 0.03em; }
+  .qr-code { width: 78%; height: auto; display: block; }
+  .qr-txt { font-size: 0.75rem; font-weight: 500; line-height: 1.35; max-width: 12rem; }
+</style>

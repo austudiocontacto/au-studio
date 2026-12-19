@@ -1,0 +1,136 @@
+---
+// Página de un complemento para eventos (invitación digital, QR de fotos...).
+// El hueco "muestra" recibe la vista previa propia de cada servicio.
+import Base from '../layouts/Base.astro';
+import SiteHeader from './SiteHeader.astro';
+import SiteFooter from './SiteFooter.astro';
+import PageTransition from './PageTransition.astro';
+import WhatsAppFab from './WhatsAppFab.astro';
+import Icono from './Icono.astro';
+import type { NombreIcono } from './Icono.astro';
+import { contacto } from '../data/site';
+import { fotoUrl } from '../data/albumes';
+
+interface Props {
+  titulo: string;
+  descripcion: string;
+  nombre: string; // Nombre del complemento tal como aparece en el cotizador
+  lead: string;
+  foto: { slug: string; n: number; alt: string };
+  funciones: { icono: NombreIcono; titulo: string; texto: string }[];
+  pasos: { titulo: string; texto: string }[];
+  nota?: string;
+}
+const { titulo, descripcion, nombre, lead, foto, funciones, pasos, nota } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const cotizar = `${base}/?extra=${encodeURIComponent(nombre)}#cotizar`;
+const wa = `https://wa.me/${contacto.whatsapp}?text=${encodeURIComponent(`Hola AU Studio, quiero información sobre: ${nombre}.`)}`;
+---
+<Base title={`${titulo} | AU Studio`} description={descripcion}>
+  <PageTransition />
+  <SiteHeader />
+
+  <main id="contenido">
+    <section class="cp-hero">
+      <div class="wrap cp-hero-grid">
+        <div class="cp-hero-copy">
+          <a class="cp-back link" href={`${base}/#complementos`}>Complementos para tu evento</a>
+          <h1 class="display cp-title" data-split>{nombre}</h1>
+          <p class="lead" data-rise>{lead}</p>
+          <div class="cp-actions" data-rise>
+            <a class="btn" href={cotizar}>Agregar a mi cotización</a>
+            <a class="btn btn--ghost" href={wa} target="_blank" rel="noopener">Preguntar por WhatsApp</a>
+          </div>
+        </div>
+        <div class="cp-stage">
+          <div class="cp-photo reveal" data-drift>
+            <img class="fade-img" src={fotoUrl(foto.slug, foto.n)} alt={foto.alt} loading="eager" fetchpriority="high" decoding="async" />
+          </div>
+          <div class="cp-muestra" data-speed="-6">
+            <slot name="muestra" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section cp-funciones" aria-labelledby="cp-funciones-t">
+      <div class="wrap">
+        <h2 id="cp-funciones-t" class="h2" data-split>Qué incluye</h2>
+        <ul class="cp-grid" role="list">
+          {funciones.map((f) => (
+            <li class="cp-item" data-rise>
+              <Icono nombre={f.icono} class="cp-icon" />
+              <h3 class="cp-item-t">{f.titulo}</h3>
+              <p class="muted">{f.texto}</p>
+            </li>
+          ))}
+        </ul>
+        {nota && <p class="cp-nota muted" data-rise>{nota}</p>}
+      </div>
+    </section>
+
+    <section class="section cp-pasos" aria-labelledby="cp-pasos-t">
+      <div class="wrap">
+        <h2 id="cp-pasos-t" class="h2" data-split>Cómo funciona</h2>
+        <ol class="cp-steps" role="list">
+          {pasos.map((p, i) => (
+            <li data-rise>
+              <span class="cp-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="cp-item-t">{p.titulo}</h3>
+              <p class="muted">{p.texto}</p>
+            </li>
+          ))}
+        </ol>
+        <div class="cp-cta" data-rise>
+          <p class="cp-cta-t">Súmalo a cualquier paquete o contrátalo por separado.</p>
+          <a class="btn" href={cotizar}>Cotizar {nombre.toLowerCase()}</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter />
+  <WhatsAppFab />
+  <script>
+    import '../scripts/motion';
+  </script>
+</Base>
+
+<style>
+  .cp-hero { padding-block: clamp(8.5rem, 14vw, 11rem) clamp(3rem, 6vw, 5rem); overflow: clip; }
+  .cp-hero-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(2.5rem, 6vw, 5rem); align-items: center; }
+  .cp-back { font-size: 0.9375rem; color: var(--polvo); }
+  .cp-title { font-size: clamp(3.5rem, 8.5vw, 7.5rem); margin: 1rem 0 1.5rem; }
+  .cp-hero-copy .lead { max-width: 34rem; }
+  .cp-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+
+  .cp-stage { position: relative; padding: 0 0 2.5rem 2.5rem; }
+  .cp-photo { position: relative; aspect-ratio: 4 / 5; border-radius: 8px; overflow: hidden; }
+  .cp-photo img { position: absolute; inset: -8% 0; width: 100%; height: 116%; object-fit: cover; will-change: transform; }
+  .cp-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, rgba(11, 11, 13, 0.6)); }
+  .cp-muestra { position: absolute; left: 0; bottom: 0; width: min(58%, 15rem); z-index: 2; will-change: transform; }
+
+  .cp-grid { list-style: none; margin: clamp(2rem, 4vw, 3rem) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: clamp(1.5rem, 3vw, 2.5rem); }
+  .cp-item { display: grid; gap: 0.6rem; align-content: start; padding-top: 1.25rem; border-top: 1px solid var(--line-strong); }
+  .cp-item :global(.cp-icon) { --icono: 2.25rem; color: var(--blanco); margin-bottom: 0.4rem; }
+  .cp-item-t { font: 600 1.125rem/1.3 var(--sans); }
+  .cp-nota { margin-top: 2.5rem; max-width: 44rem; }
+
+  .cp-pasos { background: var(--superficie); }
+  .cp-steps { list-style: none; margin: clamp(2rem, 4vw, 3rem) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(1.5rem, 3vw, 2.5rem); }
+  .cp-steps li { display: grid; gap: 0.5rem; align-content: start; padding-top: 1.25rem; border-top: 1px solid var(--line-strong); }
+  .cp-n { font-family: var(--display); font-size: 1.5rem; line-height: 1; color: var(--polvo); letter-spacing: 0.04em; }
+  .cp-cta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.5rem; margin-top: clamp(3rem, 6vw, 4.5rem); padding: clamp(1.5rem, 3vw, 2rem); border: 1px solid var(--line-strong); border-radius: 14px; }
+  .cp-cta-t { font-size: 1.125rem; font-weight: 500; }
+
+  @media (max-width: 900px) {
+    .cp-hero-grid { grid-template-columns: 1fr; }
+    .cp-stage { max-width: 30rem; }
+    .cp-steps { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 560px) {
+    .cp-stage { padding: 0 0 2rem 1.5rem; }
+    .cp-steps { grid-template-columns: 1fr; }
+    .cp-actions .btn, .cp-cta .btn { flex: 1 1 100%; }
+  }
+</style>

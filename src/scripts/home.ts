@@ -96,6 +96,7 @@ if (form) {
       mensaje: String(d.get('mensaje') || '').trim(),
       paquete,
       precio,
+      extras: d.getAll('extra').map(String),
     };
   };
 
@@ -105,6 +106,8 @@ if (form) {
     sum('fecha').textContent = fechaLarga(q.fecha) || 'Por definir';
     sum('paquete').textContent = q.paquete === 'ayuda' ? 'Recomendación' : q.paquete ? `Paquete ${q.paquete}` : 'Por elegir';
     sum('total').textContent = q.precio ? mxn(q.precio) : q.paquete === 'ayuda' ? 'A cotizar' : '—';
+    sum('extras').textContent = q.extras.join(', ');
+    $('[data-sum-extras-row]')!.hidden = !q.extras.length;
   };
   // Desde un álbum: ?evento=Boda deja elegido el tipo de evento
   const evento = new URLSearchParams(location.search).get('evento');
@@ -112,6 +115,17 @@ if (form) {
     const r = $<HTMLInputElement>(`input[name="evento"][value="${CSS.escape(evento)}"]`, form);
     if (r) r.checked = true;
   }
+
+  // Desde la página de un complemento: ?extra=Invitación digital deja marcada la casilla
+  new URLSearchParams(location.search).getAll('extra').forEach((x) => {
+    const c = $<HTMLInputElement>(`input[name="extra"][value="${CSS.escape(x)}"]`, form);
+    if (c) c.checked = true;
+  });
+  // Botones "Agregar a mi cotización" de los complementos
+  $$<HTMLElement>('[data-extra]').forEach((el) => el.addEventListener('click', () => {
+    const c = $<HTMLInputElement>(`input[name="extra"][value="${CSS.escape(el.dataset.extra!)}"]`, form);
+    if (c) { c.checked = true; actualizar(); }
+  }));
 
   form.addEventListener('input', actualizar);
   form.addEventListener('change', actualizar);
@@ -144,6 +158,7 @@ if (form) {
       q.lugar ? `Lugar: ${q.lugar}` : '',
       q.invitados ? `Invitados aprox.: ${q.invitados}` : '',
       `Paquete: ${paqueteTxt}`,
+      q.extras.length ? `Complementos: ${q.extras.join(', ')}` : '',
       q.mensaje ? `Detalles: ${q.mensaje}` : '',
     ].filter(Boolean);
     const numero = (form.dataset.wa || '').replace(/\D/g, '');
