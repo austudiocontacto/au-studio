@@ -6,17 +6,25 @@ import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import PageTransition from '../components/PageTransition.astro';
 import AlbumCard from '../components/AlbumCard.astro';
-import { albumes, categoriasAlbum, totalFotos } from '../data/albumes';
+import { albumes, categoriasAlbum, totalFotos, fotoUrl, albumUrl } from '../data/albumes';
 import { pilares, coberturas, contacto, faq, tiposEvento, procesoEventos } from '../data/site';
-import { fotos } from '../data/portafolio';
 
 const mxn = (n: number) => '$' + n.toLocaleString('es-MX');
 const desde = Math.min(...coberturas.map((c) => c.precio));
 const arrow = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M4 12h15M14 6l6 6-6 6"/></svg>`;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const siteUrl = new URL(`${base}/`, Astro.site).href;
-const img = (src: string, size: '' | '-sm' = '') => `${base}/portafolio/${src}${size}.webp`;
-const heroFotos = ['xv-01', 'bodas-04', 'bautizos-07'].map((s) => fotos.find((f) => f.src === s)!);
+// Hero: fotos horizontales de álbumes reales; cada una enlaza a su álbum completo
+const heroSlides = [
+  { slug: 'xv-danna', n: 4, pos: '68% 55%' },
+  { slug: 'boda-erika', n: 48, pos: '62% 45%' },
+  { slug: 'boda-david', n: 1, pos: '50% 60%' },
+  { slug: 'bautizo-artur', n: 1, pos: '55% 40%' },
+].map((h) => {
+  const a = albumes.find((x) => x.slug === h.slug)!;
+  const f = a.fotos.find((x) => x.n === h.n)!;
+  return { ...h, titulo: a.titulo, w: f.w, h: f.h, c: f.c, sm: fotoUrl(h.slug, h.n, 'sm'), lg: fotoUrl(h.slug, h.n), url: albumUrl(h.slug) };
+});
 // Álbumes destacados en la portada: los dos primeros de cada categoría principal
 const destacados = ['Bodas', 'XV años', 'Bautizos'].flatMap((c) => albumes.filter((a) => a.cat === c).slice(0, 2));
 const catsHome = categoriasAlbum.filter((c) => destacados.some((a) => a.cat === c));
@@ -75,33 +83,63 @@ const jsonLd = {
 
   <main id="contenido">
     <!-- HERO -->
-    <section id="inicio" class="hero">
-      <div class="wrap hero-grid">
-        <div class="hero-copy" data-hero-copy data-depth="-12">
-          <p class="label hero-label" data-hero-item>Fotografía y video para eventos sociales</p>
-          <h1 class="display hero-title" data-hero-title data-split>Bodas, XV años y bautizos, contados con imágenes que se sienten.</h1>
-          <p class="lead hero-lead" data-hero-item>
-            Cubrimos tu evento con fotógrafo y videógrafo, y te entregamos fotos editadas, video y reels
-            listos para compartir. Paquetes desde <strong class="hero-price">{mxn(desde)} MXN</strong>.
-          </p>
-          <div class="hero-actions" data-hero-item>
-            <a class="btn" href="#cotizar">Cotizar mi evento</a>
-            <a class="btn btn--ghost" href="#portafolio">Ver portafolio</a>
-          </div>
-        </div>
+    <section id="inicio" class="hero" data-hero style={`background:${heroSlides[0].c}`}>
+      <div class="hero-media" data-depth="14" aria-hidden="true">
+        {heroSlides.map((h, i) => (
+          <img
+            class={`hero-slide${i === 0 ? ' is-active' : ''}`}
+            data-slide
+            src={i === 0 ? h.lg : undefined}
+            srcset={i === 0 ? `${h.sm} 640w, ${h.lg} 1800w` : undefined}
+            data-src={h.lg}
+            data-srcset={`${h.sm} 640w, ${h.lg} 1800w`}
+            sizes="100vw"
+            alt=""
+            width={h.w}
+            height={h.h}
+            style={`object-position:${h.pos}`}
+            fetchpriority={i === 0 ? 'high' : undefined}
+            decoding="async"
+          />
+        ))}
+      </div>
+      <div class="hero-shade" aria-hidden="true"></div>
 
-        <div class="hero-stack" aria-hidden="true" data-hero-layer>
-          {heroFotos.map((f, i) => (
-            <figure class={`hero-photo hero-photo--${i + 1}`} data-depth={[-6, 14, 26][i]}>
-              <img src={img(f.src, '-sm')} alt="" width={f.w} height={f.h} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
-            </figure>
-          ))}
-          <Isotipo class="hero-iso-mini" />
+      <div class="wrap hero-inner" data-depth="-18">
+        <h1 class="display hero-title" data-split>Fotografía y video para bodas, XV años y bautizos</h1>
+        <div class="hero-foot">
+          <div class="hero-copy" data-hero-item>
+            <p class="hero-lead">
+              Fotógrafo y videógrafo en todo tu evento, con dron, caballete y sesión previa incluidos.
+              Desde <strong class="hero-price">{mxn(desde)} MXN</strong>.
+            </p>
+            <div class="hero-actions">
+              <a class="btn" href="#cotizar">Cotizar mi evento</a>
+              <a class="btn btn--ghost" href="#portafolio">Ver portafolio</a>
+            </div>
+          </div>
+
+          <div class="hero-caption" data-hero-item>
+            <a class="hero-album" href={heroSlides[0].url} data-hero-link>
+              <span class="hero-album-label">En pantalla</span>
+              <span class="hero-album-name" data-hero-name>{heroSlides[0].titulo}</span>
+            </a>
+            <div class="hero-bars" role="group" aria-label="Fotos de la portada">
+              {heroSlides.map((h, i) => (
+                <button type="button" class="hero-bar" data-bar={i} data-url={h.url} data-name={h.titulo} aria-label={`Ver foto ${i + 1}: ${h.titulo}`} aria-current={i === 0 ? 'true' : undefined}>
+                  <span></span>
+                </button>
+              ))}
+            </div>
+            <button type="button" class="hero-pause" data-hero-pause aria-label="Pausar presentación" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M8 5v14M16 5v14" /><path class="i-play" d="M7 5l12 7-12 7z" /></svg>
+            </button>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- PORTAFOLIO: ÁLBUMES -->
+
     <section id="portafolio" class="section portfolio">
       <div class="wrap">
         <div class="portfolio-head">
@@ -332,30 +370,51 @@ const jsonLd = {
 </Base>
 
 <style>
-  /* HERO */
-  .hero { min-height: 100svh; display: grid; align-items: center; padding-block: 7rem 4rem; overflow: hidden; }
-  .hero-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; }
-  .hero-label { margin-bottom: 1.75rem; }
-  .hero-title { font-size: clamp(2.9rem, 5.8vw, 5.6rem); max-width: 11em; text-wrap: balance; }
-  .hero-lead { margin-top: 2rem; }
-  .hero-price { color: var(--marfil); font-weight: 600; white-space: nowrap; }
-  .hero-actions { display: flex; flex-wrap: wrap; gap: 0.9rem; margin-top: 2.5rem; }
+  /* HERO: foto a pantalla completa de un álbum real, con texto editorial abajo */
+  .hero { position: relative; min-height: 100svh; display: grid; align-items: end; overflow: hidden; isolation: isolate; }
+  .hero-media { position: absolute; inset: -7% 0; z-index: -2; will-change: transform; }
+  .hero-slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.4s var(--ease); }
+  .hero-slide.is-active { opacity: 1; }
+  .hero-shade {
+    position: absolute; inset: 0; z-index: -1;
+    background:
+      linear-gradient(180deg, rgba(11, 11, 13, 0.6) 0%, rgba(11, 11, 13, 0) 24%, rgba(11, 11, 13, 0) 42%, rgba(11, 11, 13, 0.9) 100%),
+      linear-gradient(90deg, rgba(11, 11, 13, 0.5) 0%, rgba(11, 11, 13, 0) 65%);
+  }
+  .hero-inner { display: grid; gap: clamp(1.75rem, 4vh, 2.75rem); padding-block: 9rem clamp(2rem, 5vh, 3.5rem); }
+  .hero-title { font-size: clamp(2.75rem, 7vw, 6.75rem); max-width: 12.5em; text-wrap: balance; }
+  .hero-foot {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 2rem 3rem;
+    padding-top: clamp(1.5rem, 3vh, 2rem); border-top: 1px solid rgba(244, 246, 248, 0.2);
+  }
+  .hero-copy { display: grid; gap: 1.5rem; flex: 1 1 22rem; max-width: 34rem; min-width: 0; }
+  .hero-lead { color: rgba(244, 246, 248, 0.86); font-size: 1.0625rem; }
+  .hero-price { color: var(--blanco); font-weight: 600; white-space: nowrap; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 
-  .hero-stack { position: relative; aspect-ratio: 4 / 5; width: min(100%, 520px); justify-self: end; }
-  .hero-photo { position: absolute; margin: 0; overflow: hidden; border-radius: 4px; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.8); will-change: transform; }
-  .hero-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .hero-photo--1 { inset: 0 18% 8% 0; }
-  .hero-photo--2 { width: 44%; aspect-ratio: 2 / 3; right: 0; top: 12%; }
-  .hero-photo--3 { width: 50%; aspect-ratio: 3 / 2; right: 6%; bottom: -2%; }
-  .hero-stack :global(.hero-iso-mini) { position: absolute; left: -2.5rem; bottom: 1.5rem; width: 64px; height: auto; }
-  @media (max-width: 880px) {
-    .hero { min-height: 0; padding-top: 6.5rem; }
-    .hero-grid { grid-template-columns: 1fr; }
-    .hero-stack { order: -1; width: 100%; max-width: 420px; justify-self: center; aspect-ratio: 5 / 4; }
-    .hero-photo--1 { inset: 0 30% 0 0; }
-    .hero-photo--2 { width: 36%; top: 6%; }
-    .hero-photo--3 { width: 42%; right: 10%; bottom: -6%; }
-    .hero-stack :global(.hero-iso-mini) { display: none; }
+  .hero-caption { display: flex; align-items: end; gap: 1.25rem; }
+  .hero-album { display: grid; gap: 0.15rem; color: var(--blanco); text-decoration: none; text-align: right; min-width: 9.5rem; }
+  .hero-album-label { font-size: 0.75rem; color: var(--polvo); }
+  .hero-album-name { font-family: var(--serif); font-size: 1.5rem; line-height: 1.1; }
+  .hero-album:hover .hero-album-name { text-decoration: underline; text-decoration-color: var(--rojo); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  .hero-bars { display: flex; gap: 0.35rem; }
+  .hero-bar { width: 2.5rem; height: 2.75rem; padding: 0; border: 0; background: none; cursor: pointer; display: grid; align-items: center; }
+  .hero-bar span { display: block; height: 2px; background: rgba(244, 246, 248, 0.28); overflow: hidden; position: relative; }
+  .hero-bar span::after { content: ''; position: absolute; inset: 0; background: var(--blanco); transform: scaleX(var(--p, 0)); transform-origin: left; }
+  .hero-bar[aria-current='true'] span::after { background: var(--rojo); }
+  .hero-bar:focus-visible { outline: 2px solid var(--rojo); outline-offset: 2px; }
+  .hero-pause { width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 1px solid rgba(244, 246, 248, 0.3); background: none; color: var(--blanco); cursor: pointer; display: grid; place-items: center; }
+  .hero-pause svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.5; }
+  .hero-pause .i-play { display: none; fill: currentColor; stroke: none; }
+  .hero-pause[aria-pressed='true'] .i-play { display: block; }
+  .hero-pause[aria-pressed='true'] .i-pause { display: none; }
+  @media (max-width: 680px) {
+    .hero-shade { background: linear-gradient(180deg, rgba(11, 11, 13, 0.55) 0%, rgba(11, 11, 13, 0.15) 22%, rgba(11, 11, 13, 0.7) 50%, rgba(11, 11, 13, 0.94) 100%); }
+    .hero-inner { padding-top: 7rem; }
+    .hero-caption { width: 100%; justify-content: space-between; gap: 0.75rem; }
+    .hero-album { text-align: left; min-width: 0; }
+    .hero-album-name { font-size: 1.25rem; }
+    .hero-bar { width: 1.6rem; }
   }
 
   /* SECTION HEAD */
@@ -368,17 +427,17 @@ const jsonLd = {
   .portfolio-more { margin-top: clamp(2rem, 4vw, 3rem); display: flex; justify-content: center; }
 
   /* PAQUETES */
-  .packages { background: var(--azul); overflow: hidden; isolation: isolate; }
+  .packages { background: var(--superficie); overflow: hidden; isolation: isolate; }
   .featured-bg { position: absolute; z-index: -1; right: -12%; top: -10%; width: min(70vw, 820px); opacity: 0.05; pointer-events: none; will-change: transform; }
   .featured-bg :global(.ghost-iso) { width: 100%; height: auto; }
   .pack-grid { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line-strong); }
   .pack { display: flex; flex-direction: column; gap: 1rem; padding: clamp(1.75rem, 3vw, 2.5rem) clamp(1.25rem, 2.5vw, 2.25rem); }
   .pack + .pack { border-left: 1px solid var(--line); }
-  .pack-name { font: 600 1.0625rem/1.3 var(--sans); color: var(--arena); }
+  .pack-name { font: 600 1.0625rem/1.3 var(--sans); color: var(--texto-2); }
   .pack-price { display: flex; align-items: baseline; gap: 0.5rem; }
-  .pack-price .display { font-variant-numeric: lining-nums tabular-nums; font-size: clamp(3rem, 5vw, 4.25rem); color: var(--cobre); }
-  .pack-cur { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.12em; color: var(--arena); }
-  .pack-sum { color: var(--arena); font-size: 0.9375rem; min-height: 3.2em; }
+  .pack-price .display { font-variant-numeric: lining-nums tabular-nums; font-size: clamp(3rem, 5vw, 4.25rem); color: var(--polvo); }
+  .pack-cur { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.12em; color: var(--texto-2); }
+  .pack-sum { color: var(--texto-2); font-size: 0.9375rem; min-height: 3.2em; }
   .pack-list { list-style: none; padding: 0; margin: 0.5rem 0 1.5rem; flex: 1; }
   .pack-list li { padding: 0.6rem 0; border-bottom: 1px solid var(--line); font-size: 0.9375rem; }
   .pack .btn { align-self: flex-start; }
@@ -393,25 +452,25 @@ const jsonLd = {
   /* PROCESO */
   .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 2.5rem clamp(1.5rem, 3vw, 3rem); }
   .step { display: grid; gap: 0.6rem; align-content: start; padding-top: 1.25rem; border-top: 1px solid var(--line-strong); }
-  .step-n { font-family: var(--serif); font-size: 1.25rem; color: var(--cobre); }
+  .step-n { font-family: var(--serif); font-size: 1.25rem; color: var(--polvo); }
   .step-title { font: 600 1.125rem/1.3 var(--sans); }
   @media (max-width: 1080px) { .steps { grid-template-columns: repeat(3, 1fr); } }
   @media (max-width: 680px) { .steps { grid-template-columns: 1fr; } }
 
   /* COTIZADOR */
-  .quote { background: linear-gradient(180deg, var(--carbon), var(--azul)); }
+  .quote { background: linear-gradient(180deg, var(--negro), var(--superficie)); }
   .quote-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: clamp(2.5rem, 6vw, 6rem); align-items: start; }
   .quote-copy { display: grid; gap: 1.75rem; position: sticky; top: 7rem; }
   .summary { padding: 1.5rem 1.75rem; border-radius: 14px; display: grid; gap: 1rem; }
   .summary dl { margin: 0; display: grid; gap: 0.6rem; }
   .summary dl div { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.9375rem; }
-  .summary dt { color: var(--piedra); }
+  .summary dt { color: var(--texto-3); }
   .summary dd { margin: 0; text-align: right; }
   .summary-total { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
-  .summary-total .display { font-size: clamp(2.25rem, 4vw, 3rem); color: var(--cobre); font-variant-numeric: lining-nums tabular-nums; }
+  .summary-total .display { font-size: clamp(2.25rem, 4vw, 3rem); color: var(--polvo); font-variant-numeric: lining-nums tabular-nums; }
   .contact-dl { margin: 0; display: grid; gap: 0.9rem; }
   .contact-dl div { display: grid; grid-template-columns: 7rem 1fr; align-items: baseline; padding-top: 0.9rem; border-top: 1px solid var(--line); }
-  .contact-dl dt { font-size: 0.875rem; color: var(--piedra); }
+  .contact-dl dt { font-size: 0.875rem; color: var(--texto-3); }
   .contact-dl dd { margin: 0; font-size: 1.125rem; font-variant-numeric: tabular-nums; }
 
   .quote-form { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 1.25rem; }
@@ -421,43 +480,43 @@ const jsonLd = {
   .field legend { margin-bottom: 0.6rem; }
   .field input:not([type='radio']), .field textarea {
     width: 100%; padding: 0.85rem 1rem; border-radius: var(--radius);
-    border: 1px solid var(--line-strong); background: rgba(13, 17, 22, 0.55);
-    color: var(--marfil); font: inherit; font-size: 1rem;
+    border: 1px solid var(--line-strong); background: rgba(11, 11, 13, 0.55);
+    color: var(--blanco); font: inherit; font-size: 1rem;
     transition: border-color 0.3s var(--ease);
   }
-  .field input::placeholder, .field textarea::placeholder { color: var(--piedra); }
-  .field input:hover, .field textarea:hover { border-color: var(--arena); }
-  .field [aria-invalid='true'] { border-color: #d98b6a; }
+  .field input::placeholder, .field textarea::placeholder { color: var(--texto-3); }
+  .field input:hover, .field textarea:hover { border-color: var(--texto-2); }
+  .field [aria-invalid='true'] { border-color: var(--rojo); }
   .field input[type='date']::-webkit-calendar-picker-indicator { filter: invert(0.85); }
 
   .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
   .chip input, .pack-option input { position: absolute; opacity: 0; pointer-events: none; }
   .chip span {
     display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.5rem 1.1rem; border-radius: 999px;
-    border: 1px solid var(--line-strong); color: var(--arena); cursor: pointer; font-size: 0.9375rem;
+    border: 1px solid var(--line-strong); color: var(--texto-2); cursor: pointer; font-size: 0.9375rem;
     transition: background-color 0.3s var(--ease), color 0.3s var(--ease), border-color 0.3s var(--ease);
   }
-  .chip:hover span { border-color: var(--arena); color: var(--marfil); }
-  .chip input:checked + span { background: var(--marfil); color: var(--carbon); border-color: var(--marfil); }
-  .chip input:focus-visible + span, .pack-option:has(input:focus-visible) { outline: 2px solid var(--cobre); outline-offset: 3px; }
+  .chip:hover span { border-color: var(--texto-2); color: var(--blanco); }
+  .chip input:checked + span { background: var(--blanco); color: var(--negro); border-color: var(--blanco); }
+  .chip input:focus-visible + span, .pack-option:has(input:focus-visible) { outline: 2px solid var(--rojo); outline-offset: 3px; }
 
   .pack-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
   .pack-option {
     position: relative; display: grid; grid-template-columns: 1fr auto; gap: 0.2rem 1rem; align-items: baseline;
     padding: 1rem 1.15rem; border-radius: 8px; border: 1px solid var(--line-strong); cursor: pointer;
-    background: rgba(13, 17, 22, 0.35);
+    background: rgba(11, 11, 13, 0.35);
     transition: border-color 0.3s var(--ease), background-color 0.3s var(--ease);
   }
-  .pack-option:hover { border-color: var(--arena); }
-  .pack-option:has(input:checked) { border-color: var(--cobre); background: rgba(183, 120, 85, 0.12); }
+  .pack-option:hover { border-color: var(--texto-2); }
+  .pack-option:has(input:checked) { border-color: var(--rojo); background: rgba(230, 41, 31, 0.12); }
   .pack-option-name { font-weight: 600; }
-  .pack-option-price { font-family: var(--serif); font-size: 1.5rem; color: var(--cobre); font-variant-numeric: lining-nums tabular-nums; }
+  .pack-option-price { font-family: var(--serif); font-size: 1.5rem; color: var(--polvo); font-variant-numeric: lining-nums tabular-nums; }
   .pack-option-hours { grid-column: 1 / -1; font-size: 0.875rem; }
 
   .form-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.25rem; margin-top: 0.25rem; }
-  .form-status { font-size: 0.9375rem; color: var(--arena); }
+  .form-status { font-size: 0.9375rem; color: var(--texto-2); }
   .form-legal { font-size: 0.8125rem; flex-basis: 100%; }
-  .form-legal a, .footer-copy a { color: var(--arena); }
+  .form-legal a, .footer-copy a { color: var(--texto-2); }
   @media (max-width: 880px) {
     .quote-grid { grid-template-columns: 1fr; gap: 2rem; }
     /* En móvil: título, formulario y luego el resumen */
@@ -482,12 +541,12 @@ const jsonLd = {
     transition: color 0.3s var(--ease);
   }
   .faq-item summary::-webkit-details-marker { display: none; }
-  .faq-item summary:hover { color: var(--arena); }
+  .faq-item summary:hover { color: var(--texto-2); }
   .faq-icon { position: relative; flex: none; width: 14px; height: 14px; }
-  .faq-icon::before, .faq-icon::after { content: ''; position: absolute; inset: 50% 0 auto; height: 1px; background: var(--cobre); transition: transform 0.4s var(--ease); }
+  .faq-icon::before, .faq-icon::after { content: ''; position: absolute; inset: 50% 0 auto; height: 1px; background: var(--rojo); transition: transform 0.4s var(--ease); }
   .faq-icon::after { transform: rotate(90deg); }
   .faq-item[open] .faq-icon::after { transform: rotate(0deg); }
-  .faq-a { padding: 0 3rem 1.6rem 0; color: var(--arena); max-width: 38em; }
+  .faq-a { padding: 0 3rem 1.6rem 0; color: var(--texto-2); max-width: 38em; }
   @media (max-width: 880px) { .faq-grid { grid-template-columns: 1fr; } .faq-a { padding-right: 0; } }
 
   /* OTROS SERVICIOS */
@@ -496,8 +555,8 @@ const jsonLd = {
   .more-head .h2 { max-width: 14em; font-size: clamp(2rem, 3.6vw, 3rem); }
   .more-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem clamp(1.5rem, 4vw, 4rem); }
   .more-item { display: grid; gap: 0.5rem; align-content: start; padding-top: 1.25rem; border-top: 1px solid var(--line-strong); }
-  .more-verb { font-size: clamp(2.25rem, 4vw, 3.25rem); color: var(--marfil); will-change: transform; }
-  .more-name { font: 600 1.0625rem/1.3 var(--sans); color: var(--arena); }
+  .more-verb { font-size: clamp(2.25rem, 4vw, 3.25rem); color: var(--blanco); will-change: transform; }
+  .more-name { font: 600 1.0625rem/1.3 var(--sans); color: var(--texto-2); }
   @media (max-width: 760px) { .more-grid { grid-template-columns: 1fr; } }
 
 </style>

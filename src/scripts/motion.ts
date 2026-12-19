@@ -100,15 +100,13 @@ if (!reduceMotion) {
   });
 
   /* ---------- Fotos: revelado "push up" (sube la máscara y la imagen se asienta) ---------- */
-  gsap.set('.reveal', { clipPath: 'inset(100% 0% 0% 0%)' });
+  // El estado inicial (oculto) lo pone el CSS con html.motion, así no hay parpadeo.
+  // Solo se anima la máscara del marco; la foto de adentro la mueve únicamente el parallax.
   ScrollTrigger.batch('.reveal', {
-    start: 'top 92%',
+    start: 'top 96%',
     once: true,
-    onEnter: (batch) => {
-      gsap.to(batch, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.25, ease: 'expo.out', stagger: 0.08 });
-      gsap.fromTo(batch.map((b) => b.querySelector('img')), { scale: 1.22, yPercent: 6 },
-        { scale: 1, yPercent: 0, duration: 1.6, ease: 'expo.out', stagger: 0.08 });
-    },
+    onEnter: (batch) => gsap.to(batch, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.9, ease: 'expo.out', stagger: 0.06,
+      onComplete() { batch.forEach((b) => b.classList.add('is-in')); } }),
   });
 
   /* Elementos que suben con desvanecido */
@@ -137,6 +135,13 @@ if (!reduceMotion) {
   });
 }
 
+/* ---------- Fotos que aparecen al cargar ---------- */
+$$<HTMLImageElement>('img.fade-img').forEach((img) => {
+  const listo = () => img.classList.add('is-loaded');
+  if (img.complete && img.naturalWidth) listo();
+  else { img.addEventListener('load', listo, { once: true }); img.addEventListener('error', listo, { once: true }); }
+});
+
 /* ---------- Filtros por categoría (portafolio) ---------- */
 $$('[data-filter-group]').forEach((group) => {
   const target = $(group.dataset.filterGroup!);
@@ -149,8 +154,7 @@ $$('[data-filter-group]').forEach((group) => {
     const visibles = items.filter((it) => f === 'todos' || it.dataset.cat === f);
     items.forEach((it) => (it.hidden = !visibles.includes(it)));
     if (!reduceMotion) {
-      gsap.fromTo(visibles, { y: 40, opacity: 0, clipPath: 'inset(100% 0% 0% 0%)' },
-        { y: 0, opacity: 1, clipPath: 'inset(0% 0% 0% 0%)', duration: 0.9, stagger: 0.05, ease: 'expo.out' });
+      gsap.fromTo(visibles, { y: 32, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, stagger: 0.04, ease: 'expo.out', clearProps: 'transform,opacity' });
     }
     ScrollTrigger.refresh();
   }));

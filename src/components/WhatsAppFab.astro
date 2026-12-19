@@ -30,8 +30,8 @@ const href = `https://wa.me/${contacto.whatsapp}?text=${texto}`;
     height: 3.25rem;
     padding: 0 1.25rem 0 1rem;
     border-radius: 999px;
-    background: var(--cobre-boton);
-    color: var(--marfil);
+    background: var(--rojo-boton);
+    color: var(--blanco);
     font: 600 0.8125rem/1 var(--sans);
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -43,7 +43,7 @@ const href = `https://wa.me/${contacto.whatsapp}?text=${texto}`;
     transition: opacity 0.5s var(--ease), transform 0.5s var(--ease), background-color 0.35s var(--ease);
   }
   .wa-fab[data-visible] { opacity: 1; transform: none; pointer-events: auto; }
-  .wa-fab:hover { background: var(--cobre-boton-hover); }
+  .wa-fab:hover { background: var(--rojo-hover); }
   .wa-fab svg { width: 1.35rem; height: 1.35rem; flex: none; }
 
   @media (max-width: 560px) {

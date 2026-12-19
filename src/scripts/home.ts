@@ -1,13 +1,77 @@
 // Portada: entrada de la portada y cotizador de eventos.
 import { gsap, reduceMotion, $, $$ } from './motion';
 
-/* Entrada: las fotos de la portada se revelan en capas, como copias saliendo del revelador */
-if (!reduceMotion) {
-  gsap.timeline({ defaults: { ease: 'expo.out' } })
-    .fromTo('.hero-photo', { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.6, stagger: 0.16 }, 0.15)
-    .fromTo('.hero-photo img', { scale: 1.3 }, { scale: 1, duration: 2.2, stagger: 0.16 }, 0.15)
-    .from('[data-hero-item]', { y: 24, opacity: 0, duration: 1.2, stagger: 0.1 }, 0.6)
-    .from('.hero-iso-mini', { scale: 0, rotate: -90, opacity: 0, duration: 1.4 }, 1);
+/* ---------- Hero: presentación de fotos de álbumes reales ---------- */
+const hero = $('[data-hero]');
+if (hero) {
+  const DUR = 6.5; // segundos por foto
+  const slides = $$<HTMLImageElement>('[data-slide]', hero);
+  const bars = $$<HTMLButtonElement>('[data-bar]', hero);
+  const link = $<HTMLAnchorElement>('[data-hero-link]', hero)!;
+  const name = $('[data-hero-name]', hero)!;
+  const pauseBtn = $<HTMLButtonElement>('[data-hero-pause]', hero)!;
+  let idx = 0;
+  let progreso: gsap.core.Tween | null = null;
+  let zoom: gsap.core.Tween | null = null;
+  let pausadoPorUsuario = reduceMotion;
+  let visible = true;
+
+  // Las demás fotos se cargan cuando la primera ya está en pantalla
+  const cargar = (img: HTMLImageElement) => {
+    if (img.dataset.srcset && !img.srcset) { img.srcset = img.dataset.srcset; img.src = img.dataset.src!; }
+  };
+  const cargarResto = () => slides.forEach(cargar);
+  if (slides[0].complete) setTimeout(cargarResto, 600);
+  else slides[0].addEventListener('load', () => setTimeout(cargarResto, 600), { once: true });
+
+  const barra = (i: number) => bars[i].querySelector('span') as HTMLElement;
+
+  const ir = (i: number) => {
+    const prev = idx;
+    idx = (i + slides.length) % slides.length;
+    cargar(slides[idx]);
+    slides.forEach((s, k) => s.classList.toggle('is-active', k === idx));
+    bars.forEach((b, k) => {
+      b.toggleAttribute('aria-current', k === idx);
+      if (k === idx) b.setAttribute('aria-current', 'true');
+      gsap.set(barra(k), { '--p': k < idx ? 1 : 0 });
+    });
+    link.href = bars[idx].dataset.url!;
+    name.textContent = bars[idx].dataset.name!;
+    if (!reduceMotion && prev !== idx) gsap.fromTo(name, { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.7, ease: 'expo.out' });
+    reproducir();
+  };
+
+  const reproducir = () => {
+    progreso?.kill(); zoom?.kill();
+    if (reduceMotion) { gsap.set(barra(idx), { '--p': 1 }); return; }
+    zoom = gsap.fromTo(slides[idx], { scale: 1.08 }, { scale: 1, duration: DUR + 1.5, ease: 'none' });
+    progreso = gsap.fromTo(barra(idx), { '--p': 0 }, { '--p': 1, duration: DUR, ease: 'none', onComplete: () => ir(idx + 1) });
+    actualizarPausa();
+  };
+
+  const actualizarPausa = () => {
+    const parar = pausadoPorUsuario || !visible;
+    progreso?.paused(parar); zoom?.paused(parar);
+  };
+
+  pauseBtn.addEventListener('click', () => {
+    pausadoPorUsuario = !pausadoPorUsuario;
+    pauseBtn.setAttribute('aria-pressed', String(pausadoPorUsuario));
+    pauseBtn.setAttribute('aria-label', pausadoPorUsuario ? 'Reanudar presentación' : 'Pausar presentación');
+    actualizarPausa();
+  });
+  if (reduceMotion) { pauseBtn.hidden = true; }
+  bars.forEach((b, k) => b.addEventListener('click', () => ir(k)));
+
+  // Sin animar cuando la portada no se ve (ahorra batería)
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; actualizarPausa(); }).observe(hero);
+
+  reproducir();
+
+  if (!reduceMotion) {
+    gsap.from('[data-hero-item]', { y: 24, opacity: 0, duration: 1.2, stagger: 0.12, ease: 'expo.out', delay: 0.5 });
+  }
 }
 
 /* ---------- Cotizador ---------- */

@@ -6,7 +6,9 @@
   <span class="shutter-dot"></span>
 </div>
 <script is:inline>
-  // Evita un parpadeo: si venimos de una transición, el obturador empieza cerrado.
+  // Marca que hay animaciones (las fotos empiezan ocultas para revelarse) y evita parpadeos.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+  // Si venimos de una transición, el obturador empieza cerrado.
   if (sessionStorage.getItem('au-shutter') === '1' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     document.documentElement.setAttribute('data-shutter-closed', '');
   }
@@ -15,13 +17,13 @@
 <style is:global>
   .shutter {
     position: fixed; inset: 0; z-index: 200; pointer-events: none;
-    background: var(--carbon);
+    background: var(--negro);
     clip-path: circle(0% at var(--sx, 50%) var(--sy, 50%));
     display: grid; place-items: center;
   }
   html[data-shutter-closed] .shutter { clip-path: circle(150% at 50% 50%); }
   .shutter-dot {
-    width: 18px; height: 18px; border-radius: 50%; background: var(--cobre);
-    transform: scale(0); box-shadow: 0 0 40px 8px rgba(183, 120, 85, 0.35);
+    width: 18px; height: 18px; border-radius: 50%; background: var(--rojo);
+    transform: scale(0); box-shadow: 0 0 40px 8px rgba(230, 41, 31, 0.35);
   }
 </style>

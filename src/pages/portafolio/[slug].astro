@@ -56,14 +56,14 @@ const vecinos = [{ etiqueta: 'Álbum anterior', a: prev }, { etiqueta: 'Siguient
             <li>
               <button
                 type="button"
-                class="ph reveal"
+                class="ph"
                 style={`background:${f.c}`}
                 data-lb-item
                 data-full={fotoUrl(album.slug, f.n)}
                 data-cat={album.titulo}
                 aria-label={`Ver foto ${i + 1} de ${album.fotos.length} en grande`}
               >
-                <img src={fotoUrl(album.slug, f.n, 'sm')} alt={`${album.titulo}, foto ${i + 1}`} width={f.w} height={f.h} loading={i < 6 ? 'eager' : 'lazy'} decoding="async" />
+                <img class="fade-img" src={fotoUrl(album.slug, f.n, 'sm')} alt={`${album.titulo}, foto ${i + 1}`} width={f.w} height={f.h} loading={i < 9 ? 'eager' : 'lazy'} fetchpriority={i < 3 ? 'high' : 'auto'} decoding="async" />
               </button>
             </li>
           ))}
@@ -78,7 +78,7 @@ const vecinos = [{ etiqueta: 'Álbum anterior', a: prev }, { etiqueta: 'Siguient
           return (
             <a href={albumUrl(a.slug)} class="al-next-link">
               <span class="al-next-img reveal" data-drift style={`background:${p.c}`}>
-                <img src={fotoUrl(a.slug, p.n, 'sm')} alt="" width={p.w} height={p.h} loading="lazy" />
+                <img class="fade-img" src={fotoUrl(a.slug, p.n, 'sm')} alt="" width={p.w} height={p.h} loading="lazy" />
               </span>
               <span class="al-next-txt glass">
                 <span class="label">{etiqueta}</span>
@@ -108,18 +108,18 @@ const vecinos = [{ etiqueta: 'Álbum anterior', a: prev }, { etiqueta: 'Siguient
   .al-cover img { position: absolute; inset: -8% 0; width: 100%; height: 116%; object-fit: cover; }
   .al-hero::after {
     content: ''; position: absolute; inset: 0; z-index: -1;
-    background: linear-gradient(180deg, rgba(13, 17, 22, 0.55) 0%, rgba(13, 17, 22, 0.1) 35%, rgba(13, 17, 22, 0.85) 100%);
+    background: linear-gradient(180deg, rgba(11, 11, 13, 0.55) 0%, rgba(11, 11, 13, 0.1) 35%, rgba(11, 11, 13, 0.85) 100%);
   }
   .al-hero-inner { display: grid; gap: 1.5rem; padding-block: 8rem clamp(2rem, 5vw, 3.5rem); }
   .al-back {
     justify-self: start; display: inline-flex; align-items: center; gap: 0.6rem;
-    padding: 0.6rem 1rem; border-radius: 999px; font-size: 0.875rem; color: var(--marfil); text-decoration: none;
+    padding: 0.6rem 1rem; border-radius: 999px; font-size: 0.875rem; color: var(--blanco); text-decoration: none;
   }
   .al-back svg { width: 1.1rem; height: 1.1rem; }
   .al-card { max-width: 40rem; display: grid; gap: 1rem; padding: clamp(1.5rem, 3vw, 2.25rem); border-radius: 14px; }
   .al-title { font-size: clamp(2.75rem, 6vw, 5rem); }
-  .al-meta { color: var(--arena); font-size: 0.9375rem; }
-  .al-meta span { color: var(--marfil); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .al-meta { color: var(--texto-2); font-size: 0.9375rem; }
+  .al-meta span { color: var(--blanco); font-weight: 600; font-variant-numeric: tabular-nums; }
   .al-card .btn { justify-self: start; margin-top: 0.5rem; }
 
   /* GALERÍA COMPLETA */
@@ -127,7 +127,7 @@ const vecinos = [{ etiqueta: 'Álbum anterior', a: prev }, { etiqueta: 'Siguient
   .masonry { list-style: none; margin: 0; padding: 0; columns: 3 300px; column-gap: clamp(0.6rem, 1.4vw, 1.1rem); }
   .masonry li { break-inside: avoid; margin-bottom: clamp(0.6rem, 1.4vw, 1.1rem); }
   .ph { display: block; width: 100%; padding: 0; border: 0; border-radius: 4px; overflow: hidden; cursor: zoom-in; }
-  .ph img { display: block; width: 100%; height: auto; transition: transform 1s var(--ease), filter 0.6s var(--ease); }
+  .ph img { display: block; width: 100%; height: auto; transition: opacity 0.5s var(--ease), transform 0.8s var(--ease), filter 0.6s var(--ease); }
   @media (hover: hover) { .ph:hover img { transform: scale(1.04); filter: brightness(1.05); } }
   @media (max-width: 600px) { .masonry { columns: 2; } }
 
