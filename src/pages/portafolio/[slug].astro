@@ -23,6 +23,8 @@ const cotizar = `${base}/?evento=${encodeURIComponent(tipo[album.cat] ?? 'Otro e
 const vecinos = [{ etiqueta: 'Álbum anterior', a: prev }, { etiqueta: 'Siguiente álbum', a: next }];
 ---
 <Base
+  image={`og/album-${album.slug}.jpg`}
+  imageAlt={`${album.titulo}: ${album.fotos.length} fotos, por AU Studio.`}
   title={`${album.titulo} | Portafolio AU Studio`}
   description={`${album.titulo}: álbum completo de ${album.fotos.length} fotos. ${album.cat} fotografiados por AU Studio.`}
 >

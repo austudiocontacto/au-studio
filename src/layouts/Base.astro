@@ -1,15 +1,17 @@
 ---
 import '../styles/global.css';
 
-interface Props { title?: string; description?: string; noindex?: boolean }
+interface Props { title?: string; description?: string; noindex?: boolean; image?: string; imageAlt?: string }
 const {
   title = 'AU Studio | Estudio Creativo & Digital',
   description = 'AU Studio es un estudio creativo y digital que desarrolla contenido, identidad y experiencias digitales para marcas, negocios y proyectos que buscan comunicar con claridad y proyectarse con profesionalismo.',
   noindex = false,
+  image = 'og-image.jpg',
+  imageAlt = 'AU Studio: fotografía y video para bodas, XV años y bautizos en Zapopan, Jalisco. Desde $9,200 MXN.',
 } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const ogImage = new URL(`${base}/og-image.jpg`, Astro.site).href;
+const ogImage = new URL(`${base}/${image}`, Astro.site).href;
 ---
 <!doctype html>
 <html lang="es-MX">
@@ -33,9 +35,10 @@ const ogImage = new URL(`${base}/og-image.jpg`, Astro.site).href;
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="AU Studio: fotografía y video para bodas, XV años y bautizos en Zapopan, Jalisco. Desde $9,200 MXN." />
+    <meta property="og:image:alt" content={imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
 
     <meta name="generator" content={Astro.generator} />

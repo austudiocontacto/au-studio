@@ -61,10 +61,14 @@ function abrirObturador() {
 }
 abrirObturador();
 window.addEventListener('pageshow', (e) => {
-  if ((e as PageTransitionEvent).persisted && shutter) {
-    gsap.set(shutter, { clipPath: 'circle(0% at 50% 50%)' });
-    document.documentElement.removeAttribute('data-shutter-closed');
-  }
+  if (!(e as PageTransitionEvent).persisted) return;
+  // Al volver con "Atrás" el navegador restaura la página tal como quedó al salir:
+  // con el obturador cerrado y el scroll suave detenido. Se abre y se reactiva el scroll.
+  sessionStorage.removeItem(KEY);
+  document.documentElement.removeAttribute('data-shutter-closed');
+  if (shutter) gsap.set(shutter, { clipPath: 'circle(0% at 50% 50%)' });
+  lenis?.start();
+  ScrollTrigger.refresh();
 });
 
 document.addEventListener('click', (e) => {

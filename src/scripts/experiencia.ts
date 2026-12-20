@@ -63,6 +63,13 @@ function callar() {
   marcarMusica(false);
 }
 btnMusica.addEventListener('click', () => (audio.paused || !quiereMusica ? sonar() : callar()));
+// Al salir de la página la música se detiene; al volver con "Atrás" continúa si estaba sonando
+addEventListener('pagehide', () => audio.pause());
+addEventListener('pageshow', (e) => {
+  if (!e.persisted) return;
+  if (!$('[data-apertura]')) { html.classList.remove('ap-abierta'); lenis?.start(); }
+  if (quiereMusica && !musicaRota) audio.play().catch(() => {});
+});
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) audio.pause();
   else if (quiereMusica && !musicaRota) audio.play().catch(() => {});

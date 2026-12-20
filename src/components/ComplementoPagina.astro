@@ -26,7 +26,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const cotizar = `${base}/?extra=${encodeURIComponent(nombre)}#cotizar`;
 const wa = `https://wa.me/${contacto.whatsapp}?text=${encodeURIComponent(`Hola AU Studio, quiero información sobre: ${nombre}.`)}`;
 ---
-<Base title={`${titulo} | AU Studio`} description={descripcion}>
+<Base title={`${titulo} | AU Studio`} description={descripcion} image={`og/${Astro.url.pathname.split('/').filter(Boolean).pop()}.jpg`} imageAlt={titulo}>
   <PageTransition />
   <SiteHeader />
 

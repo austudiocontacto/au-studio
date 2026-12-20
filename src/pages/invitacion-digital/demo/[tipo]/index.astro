@@ -36,7 +36,7 @@ const [divisor, ...galeria] = inv.galeria;
 // Partes del nombre para animarlas por separado ("Mariana", "&", "Andrés")
 const partes = inv.nombres.split(/\s(&)\s/);
 ---
-<Base title={`${inv.encabezado}: ${inv.nombres} | Demo de invitación digital AU Studio`} description={`Invitación digital de muestra de AU Studio: ${inv.tipo.toLowerCase()} con música, confirmación de asistencia, mensajes y pase con QR.`} noindex>
+<Base title={`${inv.encabezado}: ${inv.nombres} | Demo de invitación digital AU Studio`} description={`Invitación digital de muestra de AU Studio: ${inv.tipo.toLowerCase()} con música, confirmación de asistencia, mensajes y pase con QR.`} image={`og/inv-${inv.slug}.jpg`} imageAlt={`${inv.encabezado}: ${inv.nombres}, ${inv.fechaTexto}.`} noindex>
   <div class={`inv inv--${inv.slug}`} style={estilo} data-tipo={inv.slug}>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true">
       <filter id="acuarela" x="-30%" y="-30%" width="160%" height="160%">
