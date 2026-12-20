@@ -8,7 +8,7 @@ import SiteFooter from '../components/SiteFooter.astro';
 import PageTransition from '../components/PageTransition.astro';
 import AlbumCard from '../components/AlbumCard.astro';
 import { albumes, categoriasAlbum, totalFotos, fotoUrl, albumUrl } from '../data/albumes';
-import { pilares, coberturas, contacto, faq, tiposEvento, procesoEventos, incluidoSiempre, complementos, redes } from '../data/site';
+import { coberturas, contacto, faq, tiposEvento, procesoEventos, incluidoSiempre, complementos, redes } from '../data/site';
 
 const mxn = (n: number) => '$' + n.toLocaleString('es-MX');
 const desde = Math.min(...coberturas.map((c) => c.precio));
@@ -29,7 +29,6 @@ const heroSlides = [
 // Álbumes destacados en la portada: los dos primeros de cada categoría principal
 const destacados = ['Bodas', 'XV años', 'Bautizos'].flatMap((c) => albumes.filter((a) => a.cat === c).slice(0, 2));
 const catsHome = categoriasAlbum.filter((c) => destacados.some((a) => a.cat === c));
-const waOtros = `https://wa.me/${contacto.whatsapp}?text=${encodeURIComponent('Hola AU Studio, quiero cotizar un proyecto para mi marca o negocio.')}`;
 
 // Datos estructurados para Google (schema.org)
 const jsonLd = {
@@ -229,25 +228,6 @@ const jsonLd = {
             ))}
           </ul>
         </div>
-      </div>
-    </section>
-
-    <!-- OTROS SERVICIOS -->
-    <section class="section more" aria-labelledby="mas-titulo">
-      <div class="wrap">
-        <div class="more-head">
-          <h2 id="mas-titulo" class="h2" data-split>También creamos para marcas y negocios</h2>
-          <a class="link" href={waOtros} target="_blank" rel="noopener">Cuéntanos tu proyecto <Fragment set:html={arrow} /></a>
-        </div>
-        <ul class="more-grid" role="list">
-          {pilares.map((p) => (
-            <li class="more-item" data-rise>
-              <p class="more-verb display">{p.verbo}</p>
-              <h3 class="more-name">{p.pilar}</h3>
-              <p class="muted">{p.servicios.slice(0, 4).join(', ')}.</p>
-            </li>
-          ))}
-        </ul>
       </div>
     </section>
 
@@ -656,13 +636,5 @@ const jsonLd = {
   @media (max-width: 880px) { .faq-grid { grid-template-columns: 1fr; } .faq-a { padding-right: 0; } }
 
   /* OTROS SERVICIOS */
-  .more { border-top: 1px solid var(--line); }
-  .more-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1.5rem; margin-bottom: clamp(2rem, 5vw, 3.5rem); }
-  .more-head .h2 { max-width: 14em; font-size: clamp(2rem, 3.6vw, 3rem); }
-  .more-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem clamp(1.5rem, 4vw, 4rem); }
-  .more-item { display: grid; gap: 0.5rem; align-content: start; padding-top: 1.25rem; border-top: 1px solid var(--line-strong); }
-  .more-verb { font-size: clamp(2.25rem, 4vw, 3.25rem); color: var(--blanco); will-change: transform; }
-  .more-name { font: 600 1.0625rem/1.3 var(--sans); color: var(--texto-2); }
-  @media (max-width: 760px) { .more-grid { grid-template-columns: 1fr; } }
 
 </style>

@@ -36,3 +36,9 @@ worker-configuration.d.ts
 .albumes-cache.json
 logs/
 .publicar.lock
+
+# Borradores con fotos y videos pesados
+borradores/empresas/media/
+
+# Borradores con fotos y videos pesados
+borradores/empresas/media/

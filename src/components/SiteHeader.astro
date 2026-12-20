@@ -1,7 +1,7 @@
 ---
 // Encabezado con efecto glass. En la portada usa anclas; en otras páginas enlaza a la portada.
-interface Props { home?: boolean }
-const { home = false } = Astro.props;
+interface Props { home?: boolean; cta?: { href: string; texto: string } }
+const { home = false, cta } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const a = (id: string) => (home ? `#${id}` : `${base}/#${id}`);
 const path = Astro.url.pathname;
@@ -20,7 +20,9 @@ const enComplemento = path.includes('/invitacion-digital') || path.includes('/fo
       <a href={a('proceso')}>Proceso</a>
       <a href={a('preguntas')}>Preguntas</a>
     </nav>
-    <a class="btn header-cta" href={a('cotizar')}>Cotizar<span class="cta-extra"> mi evento</span></a>
+    {cta
+      ? <a class="btn header-cta" href={cta.href}>{cta.texto}</a>
+      : <a class="btn header-cta" href={a('cotizar')}>Cotizar<span class="cta-extra"> mi evento</span></a>}
   </div>
 </header>
 

@@ -1,0 +1,339 @@
+---
+// Página para marcas y negocios. Vive aparte de los eventos sociales para no mezclar públicos.
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import PageTransition from '../components/PageTransition.astro';
+import WhatsAppFab from '../components/WhatsAppFab.astro';
+import { contacto, proceso } from '../data/site';
+import { soluciones, casos, plazos, preguntasEmpresa } from '../data/empresas';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const u = (p: string) => `${base}${p}`;
+const clientes = casos.map((c) => c.cliente);
+const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+---
+<Base
+  title="Foto, video, marca y web para negocios | AU Studio"
+  description="Contenido, identidad y páginas web para marcas, negocios y proyectos inmobiliarios en Guadalajara. Trabajos para Labná Residencial, Casa Paulsen, Arq. Carlos y Selarom."
+  image="og/empresas.jpg"
+  imageAlt="AU Studio para marcas y negocios: foto, video, diseño y web."
+>
+  <PageTransition />
+  <SiteHeader cta={{ href: '#cotizar-proyecto', texto: 'Cotizar proyecto' }} />
+
+  <main id="contenido" class="em">
+    <!-- PORTADA -->
+    <section class="em-hero">
+      <div class="wrap em-hero-grid">
+        <div class="em-hero-copy">
+          <p class="label">Para marcas y negocios</p>
+          <h1 class="display em-title" data-split>Que tu negocio se vea a la altura de lo que ofrece</h1>
+          <p class="lead" data-rise>
+            Foto, video, diseño y páginas web para marcas, negocios y proyectos inmobiliarios. Construimos cómo te ves,
+            cómo comunicas y cómo te presentas ante tus clientes.
+          </p>
+          <div class="em-actions" data-rise>
+            <a class="btn" href="#cotizar-proyecto">Cotizar mi proyecto</a>
+            <a class="btn btn--ghost" href="#trabajos">Ver trabajos</a>
+          </div>
+          <p class="em-clientes" data-rise>
+            <span class="muted">Han trabajado con nosotros</span>
+            {clientes.map((c) => <span class="em-cliente">{c}</span>)}
+          </p>
+        </div>
+
+        <div class="em-hero-stage" aria-hidden="true">
+          <div class="em-hero-wide reveal" data-drift>
+            <img class="fade-img" src={u('/empresas/paulsen-portada.webp')} alt="" width="1666" height="944" fetchpriority="high" decoding="async" />
+          </div>
+          <div class="em-hero-reel" data-speed="-8">
+            <video src={u('/empresas/labna-estilo.mp4')} poster={u('/empresas/labna-estilo-poster.webp')} muted loop playsinline preload="none" data-autoplay></video>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRABAJOS -->
+    <section id="trabajos" class="section em-trabajos" aria-labelledby="trabajos-t">
+      <div class="wrap">
+        <div class="em-head">
+          <h2 id="trabajos-t" class="h2" data-split>Trabajos para marcas</h2>
+          <p class="lead">Proyectos reales, contados por lo que resolvieron para cada cliente.</p>
+        </div>
+
+        {casos.map((c, i) => (
+          <article class={`em-caso em-caso--${c.id}`} id={c.id} aria-labelledby={`${c.id}-t`}>
+            <header class="em-caso-head">
+              <p class="em-caso-meta"><span class="em-sector">{c.sector}</span><span class="em-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span></p>
+              <h3 id={`${c.id}-t`} class="em-caso-cliente display" data-split>{c.cliente}</h3>
+              <p class="em-caso-proyecto">{c.proyecto}</p>
+              <p class="muted em-caso-resumen">{c.resumen}</p>
+              <ul class="em-hicimos" role="list" aria-label="Lo que hicimos">
+                {c.hicimos.map((h) => <li>{h}</li>)}
+              </ul>
+              <a class="link em-caso-cta" href="#cotizar-proyecto" data-elegir={c.solucion}>Quiero algo así <Fragment set:html={arrow} /></a>
+            </header>
+
+            <div class="em-medios">
+              {c.medios.map((md) => (
+                md.tipo === 'video' ? (
+                  <figure class={`em-medio em-medio--${md.forma} em-medio--video reveal`}>
+                    <video src={u(md.src)} poster={u(md.poster)} muted loop playsinline preload="none" data-autoplay aria-label={md.alt}></video>
+                    <button class="em-sonido" type="button" data-sonido aria-pressed="false">
+                      <span class="em-sonido-off">Activar sonido</span><span class="em-sonido-on">Silenciar</span>
+                    </button>
+                  </figure>
+                ) : (
+                  <figure class={`em-medio em-medio--${md.forma ?? 'vertical'} reveal`} data-drift>
+                    <img class="fade-img" src={u(md.src)} alt={md.alt} width={md.ancho} height={md.alto} loading="lazy" decoding="async" />
+                  </figure>
+                )
+              ))}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- SOLUCIONES -->
+    <section id="soluciones" class="section em-soluciones" aria-labelledby="soluciones-t">
+      <div class="wrap">
+        <div class="em-head">
+          <h2 id="soluciones-t" class="h2" data-split>¿Qué necesita tu negocio?</h2>
+          <p class="lead">Empieza por lo que quieres lograr. Cada ruta se cotiza según el alcance y se puede combinar con otras.</p>
+        </div>
+        <ul class="em-sol-lista" role="list">
+          {soluciones.map((s) => (
+            <li class="em-sol" data-rise>
+              <div class="em-sol-titulo">
+                <h3 class="em-sol-necesidad">{s.necesidad}</h3>
+                <p class="em-sol-paquete">{s.paquete}</p>
+              </div>
+              <p class="muted em-sol-desc">{s.descripcion}</p>
+              <ul class="em-sol-incluye" role="list">
+                {s.incluye.map((x) => <li>{x}</li>)}
+              </ul>
+              <a class="link em-sol-cta" href="#cotizar-proyecto" data-elegir={s.id}>Cotizar esto <Fragment set:html={arrow} /></a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- PROCESO -->
+    <section class="section em-proceso" aria-labelledby="proceso-t">
+      <div class="wrap">
+        <h2 id="proceso-t" class="h2" data-split>Así trabajamos con tu negocio</h2>
+        <ol class="em-pasos" role="list">
+          {proceso.map((p, i) => (
+            <li data-rise>
+              <span class="em-paso-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="em-paso-t">{p.paso}</h3>
+              <p class="muted">{p.texto}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <!-- COTIZAR -->
+    <section id="cotizar-proyecto" class="section em-cotizar" aria-labelledby="cotizar-t">
+      <div class="wrap em-cotizar-grid">
+        <div class="em-cotizar-copy">
+          <h2 id="cotizar-t" class="h2" data-split>Cuéntanos tu proyecto</h2>
+          <p class="lead">Llena estos datos y te abrimos WhatsApp con el mensaje listo. Te respondemos con preguntas puntuales y una propuesta.</p>
+          <div class="em-faq">
+            {preguntasEmpresa.map((f) => (
+              <details class="em-faq-item">
+                <summary>{f.q}<span class="em-faq-icon" aria-hidden="true"></span></summary>
+                <p class="muted">{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+
+        <form class="em-form glass" data-form-empresa data-wa={contacto.whatsapp} novalidate>
+          <div class="em-campo">
+            <label for="em-nombre">Tu nombre</label>
+            <input id="em-nombre" name="nombre" autocomplete="name" required />
+          </div>
+          <div class="em-campo">
+            <label for="em-negocio">Negocio o proyecto <span class="muted">(opcional)</span></label>
+            <input id="em-negocio" name="negocio" autocomplete="organization" placeholder="Ej. Restaurante, desarrollo, despacho…" />
+          </div>
+          <div class="em-campo">
+            <label for="em-necesidad">¿Qué necesitas?</label>
+            <select id="em-necesidad" name="necesidad" required>
+              <option value="">Elige una opción</option>
+              {soluciones.map((s) => <option value={s.id}>{s.necesidad}</option>)}
+              <option value="no-se">No sé exactamente, ayúdenme a definirlo</option>
+            </select>
+          </div>
+          <fieldset class="em-campo">
+            <legend>¿Para cuándo?</legend>
+            <div class="em-chips">
+              {plazos.map((p, i) => (
+                <label class="em-chip"><input type="radio" name="plazo" value={p} checked={i === 0} /><span>{p}</span></label>
+              ))}
+            </div>
+          </fieldset>
+          <div class="em-campo">
+            <label for="em-mensaje">Cuéntanos más <span class="muted">(opcional)</span></label>
+            <textarea id="em-mensaje" name="mensaje" rows="4" placeholder="Qué vendes, a quién le vendes y qué te gustaría lograr…"></textarea>
+          </div>
+          <p class="em-error" role="alert" data-error hidden></p>
+          <button class="btn em-enviar" type="submit">Enviar por WhatsApp</button>
+          <p class="muted em-legal">Al enviar aceptas nuestro <a class="link" href={u('/aviso-de-privacidad/')}>aviso de privacidad</a>.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter />
+  <WhatsAppFab />
+  <script>
+    import '../scripts/motion';
+    import '../scripts/empresas';
+  </script>
+</Base>
+
+<style>
+  .em-hero { padding-block: clamp(8.5rem, 14vw, 11rem) clamp(3rem, 6vw, 5rem); overflow: clip; }
+  .em-hero-grid { display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(2.5rem, 6vw, 5rem); align-items: center; }
+  .em-title { font-size: clamp(3.25rem, 7.2vw, 6.75rem); margin: 1rem 0 1.5rem; text-wrap: balance; }
+  .em-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+  .em-clientes { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 1.25rem; margin-top: 2.75rem; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: 0.9375rem; }
+  .em-clientes .muted { flex: 1 1 100%; font-size: 0.8125rem; }
+  .em-cliente { color: var(--blanco); font-weight: 500; }
+
+  .em-hero-stage { position: relative; padding: 0 3.5rem 4rem 0; }
+  .em-hero-wide { position: relative; aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; }
+  .em-hero-wide img { position: absolute; inset: -8% 0; width: 100%; height: 116%; object-fit: cover; }
+  .em-hero-reel {
+    position: absolute; right: 0; bottom: 0; width: min(36%, 13rem); aspect-ratio: 9 / 16;
+    border-radius: 18px; overflow: hidden; border: 4px solid #17171b; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.7);
+    background: #17171b; will-change: transform;
+  }
+  .em-hero-reel video { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .em-head { display: grid; gap: 1rem; margin-bottom: clamp(2.5rem, 5vw, 4rem); max-width: 48rem; }
+
+  /* Casos */
+  .em-caso { display: grid; grid-template-columns: minmax(16rem, 0.75fr) 1.6fr; gap: clamp(2rem, 5vw, 4.5rem); padding-block: clamp(2.5rem, 5vw, 4rem); border-top: 1px solid var(--line-strong); }
+  .em-caso-head { position: sticky; top: 7rem; align-self: start; display: grid; gap: 0.85rem; }
+  .em-caso-meta { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.875rem; }
+  .em-sector { color: var(--polvo); font-weight: 600; }
+  .em-num { font-family: var(--display); font-size: 1.5rem; color: var(--texto-3); letter-spacing: 0.04em; }
+  .em-caso-cliente { font-size: clamp(2.5rem, 4.6vw, 3.75rem); }
+  .em-caso-proyecto { font-size: 1.125rem; font-weight: 500; color: var(--blanco); }
+  .em-hicimos { list-style: none; margin: 0.25rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .em-hicimos li { font-size: 0.8125rem; padding: 0.35rem 0.75rem; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--texto-2); }
+  .em-caso-cta { margin-top: 0.5rem; justify-self: start; }
+
+  /* Por defecto, mosaico en columnas: reels verticales y publicaciones conviven sin huecos */
+  .em-medios { --gap: clamp(0.6rem, 1.2vw, 1rem); columns: 3; column-gap: var(--gap); }
+  .em-medio { position: relative; margin: 0 0 var(--gap); border-radius: 10px; overflow: hidden; background: var(--superficie); break-inside: avoid; }
+  .em-caso--arq-carlos .em-medios, .em-caso--casa-paulsen .em-medios { columns: auto; display: grid; gap: var(--gap); }
+  .em-caso--arq-carlos .em-medio, .em-caso--casa-paulsen .em-medio { margin: 0; }
+  .em-medio--vertical { aspect-ratio: 4 / 5; }
+  .em-medio--video.em-medio--vertical { aspect-ratio: 9 / 16; }
+  .em-medio--horizontal { aspect-ratio: 16 / 9; }
+  .em-medio img, .em-medio video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .em-medio[data-drift] img { inset: -8% 0; height: 116%; }
+  /* Casa Paulsen: las plantas isométricas van sobre blanco y se ven completas */
+  .em-caso--casa-paulsen .em-medios { grid-template-columns: repeat(2, 1fr); }
+  .em-caso--casa-paulsen .em-medio--horizontal { grid-column: span 2; }
+  .em-caso--casa-paulsen .em-medio--horizontal:nth-child(n + 2) { grid-column: span 1; aspect-ratio: 16 / 10; }
+  .em-caso--casa-paulsen .em-medio:has(img[src*='planta']) { background: #fff; }
+  .em-caso--casa-paulsen .em-medio:has(img[src*='planta']) img { object-fit: contain; inset: 0; height: 100%; }
+  .em-caso--casa-paulsen .em-medio--vertical { aspect-ratio: 16 / 10; }
+  /* Arq. Carlos: horizontal grande y vertical al lado */
+  .em-caso--arq-carlos .em-medios { grid-template-columns: 2.6fr 1fr; align-items: end; }
+  .em-caso--arq-carlos .em-medio--horizontal { grid-column: auto; }
+  .em-caso--selarom .em-medio--vertical { aspect-ratio: 2 / 3; }
+
+  .em-sonido {
+    position: absolute; left: 0.6rem; bottom: 0.6rem; z-index: 2;
+    font: 600 0.75rem/1 var(--sans); color: #fff; padding: 0.55rem 0.8rem; min-height: 2.25rem;
+    border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.3);
+    background: rgba(11, 11, 13, 0.55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); cursor: pointer;
+  }
+  .em-sonido:focus-visible { outline: 2px solid var(--polvo); outline-offset: 2px; }
+  .em-sonido-on, .em-sonido[aria-pressed='true'] .em-sonido-off { display: none; }
+  .em-sonido[aria-pressed='true'] .em-sonido-on { display: inline; }
+
+  /* Soluciones */
+  .em-soluciones { background: var(--superficie); }
+  .em-sol-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 clamp(2rem, 5vw, 4rem); }
+  .em-sol { display: grid; gap: 0.75rem; align-content: start; padding-block: 1.75rem; border-top: 1px solid var(--line-strong); }
+  .em-sol-necesidad { font: 600 1.25rem/1.25 var(--sans); }
+  .em-sol-paquete { font-size: 0.875rem; color: var(--polvo); margin-top: 0.25rem; }
+  .em-sol-incluye { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem 1rem; font-size: 0.9375rem; color: var(--texto-2); }
+  .em-sol-incluye li { position: relative; padding-left: 0.9rem; }
+  .em-sol-incluye li::before { content: ''; position: absolute; left: 0; top: 0.6em; width: 5px; height: 5px; border-radius: 50%; background: var(--rojo); }
+  .em-sol-cta { justify-self: start; margin-top: 0.25rem; }
+
+  /* Proceso */
+  .em-pasos { list-style: none; margin: clamp(2rem, 4vw, 3rem) 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(1rem, 2vw, 1.75rem); }
+  .em-pasos li { display: grid; gap: 0.5rem; align-content: start; padding-top: 1.25rem; border-top: 1px solid var(--line-strong); }
+  .em-paso-n { font-family: var(--display); font-size: 1.5rem; line-height: 1; color: var(--polvo); letter-spacing: 0.04em; }
+  .em-paso-t { font: 600 1.0625rem/1.3 var(--sans); }
+
+  /* Cotizar */
+  .em-cotizar-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(2.5rem, 6vw, 5rem); align-items: start; }
+  .em-cotizar-copy { display: grid; gap: 1.25rem; }
+  .em-faq { margin-top: 1.5rem; }
+  .em-faq-item { border-top: 1px solid var(--line); }
+  .em-faq-item:last-child { border-bottom: 1px solid var(--line); }
+  .em-faq-item summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 0; font-weight: 500; }
+  .em-faq-item summary::-webkit-details-marker { display: none; }
+  .em-faq-icon { position: relative; width: 12px; height: 12px; flex: none; margin-top: 0.35rem; }
+  .em-faq-icon::before, .em-faq-icon::after { content: ''; position: absolute; left: 0; top: 5px; width: 12px; height: 1.5px; background: var(--rojo); transition: transform 0.3s var(--ease); }
+  .em-faq-icon::after { transform: rotate(90deg); }
+  .em-faq-item[open] .em-faq-icon::after { transform: rotate(0); }
+  .em-faq-item p { padding-bottom: 1rem; max-width: 38rem; }
+
+  .em-form { display: grid; gap: 1.25rem; padding: clamp(1.5rem, 3vw, 2.25rem); border-radius: 16px; }
+  .em-campo { display: grid; gap: 0.5rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+  .em-campo label, .em-campo legend { font-size: 0.9375rem; font-weight: 500; padding: 0; }
+  .em-campo input, .em-campo select, .em-campo textarea {
+    width: 100%; font: inherit; font-size: 1rem; color: var(--blanco); background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--line-strong); border-radius: 10px; padding: 0.85rem 1rem; min-height: 3rem;
+  }
+  .em-campo select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--texto-2) 50%), linear-gradient(135deg, var(--texto-2) 50%, transparent 50%); background-position: calc(100% - 1.25rem) 55%, calc(100% - 0.9rem) 55%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 2.5rem; }
+  .em-campo select option { color: #111; }
+  .em-campo input:focus-visible, .em-campo select:focus-visible, .em-campo textarea:focus-visible { outline: 2px solid var(--polvo); outline-offset: 1px; border-color: transparent; }
+  .em-campo [aria-invalid='true'] { border-color: var(--rojo); }
+  .em-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.15rem; }
+  .em-chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .em-chip span { display: inline-flex; align-items: center; min-height: 2.6rem; padding: 0.5rem 1rem; border-radius: 999px; border: 1px solid var(--line-strong); font-size: 0.9375rem; color: var(--texto-2); cursor: pointer; transition: background-color 0.25s var(--ease), color 0.25s var(--ease), border-color 0.25s var(--ease); }
+  .em-chip input:checked + span { background: var(--blanco); color: var(--negro); border-color: var(--blanco); }
+  .em-chip input:focus-visible + span { outline: 2px solid var(--polvo); outline-offset: 2px; }
+  .em-error { color: #ff8a80; font-size: 0.9375rem; }
+  .em-error[hidden] { display: none; }
+  .em-enviar { justify-self: start; }
+  .em-legal { font-size: 0.8125rem; }
+
+  @media (max-width: 1100px) {
+    .em-pasos { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 900px) {
+    .em-hero-grid, .em-caso, .em-cotizar-grid { grid-template-columns: 1fr; }
+    .em-hero-stage { max-width: 34rem; }
+    .em-caso-head { position: static; }
+    .em-sol-lista { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .em-hero-stage { padding: 0 2rem 3rem 0; }
+    .em-medios { columns: 2; }
+    .em-caso--arq-carlos .em-medios { grid-template-columns: 1fr 1fr; }
+    .em-caso--arq-carlos .em-medio--horizontal { grid-column: span 2; }
+    .em-caso--arq-carlos .em-medio--vertical { grid-column: 1 / span 1; }
+    .em-caso--casa-paulsen .em-medios { grid-template-columns: 1fr; }
+    .em-caso--casa-paulsen .em-medio--horizontal, .em-caso--casa-paulsen .em-medio--horizontal:nth-child(n + 2) { grid-column: auto; }
+    .em-pasos { grid-template-columns: 1fr 1fr; }
+    .em-sol-incluye { grid-template-columns: 1fr; }
+    .em-actions .btn, .em-enviar { flex: 1 1 100%; justify-self: stretch; }
+  }
+</style>

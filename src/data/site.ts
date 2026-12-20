@@ -219,11 +219,9 @@ export const faq = [
   { q: '¿Cómo se paga?', a: 'En tres partes: 40% de anticipo para apartar la fecha, 40% el día del evento y 20% a la entrega final.' },
   { q: '¿Cubren eventos fuera de Guadalajara?', a: 'Sí. Dentro de la Zona Metropolitana de Guadalajara no hay costo extra; fuera de ella, los viáticos se cotizan aparte según el lugar.' },
   { q: '¿Qué incluyen todos los paquetes?', a: 'Todos los paquetes de fotografía y video incluyen dron, caballete y sesión previa, además de fotógrafo y videógrafo durante la cobertura.' },
-  { q: '¿Los paquetes tienen precios fijos?', a: 'No necesariamente. Cada paquete funciona como ruta base; la inversión depende del alcance, la complejidad, los tiempos y los entregables. Los paquetes de fotografía y video para eventos sí tienen precio publicado.' },
-  { q: '¿Puedo contratar solo una parte?', a: 'Sí. Los paquetes orientan, no limitan. Si tu necesidad es puntual, estructuramos una propuesta específica.' },
-  { q: '¿Puedo combinar paquetes?', a: 'Sí. Muchas soluciones funcionan mejor integrando más de una ruta, cuando el proyecto lo requiere.' },
+  { q: '¿Puedo contratar solo una parte?', a: 'Sí. Los paquetes orientan, no limitan. Si necesitas algo distinto a los paquetes, cuéntanos y armamos una propuesta a tu medida.' },
+  { q: '¿Puedo combinar paquetes?', a: 'Sí. A cualquier paquete le puedes sumar complementos como la invitación digital o el QR de fotos para mesas.' },
   { q: '¿Cómo sé qué paquete me conviene?', a: 'Usa el cotizador: cuéntanos el tipo de evento, la fecha y lo que imaginas, y te recomendamos el paquete que mejor se ajusta. Si no estás seguro, elige “Ayúdenme a elegir”.' },
-  { q: '¿Se pueden desarrollar por etapas?', a: 'Sí. Podemos priorizar una fase inicial y preparar la evolución posterior de tu marca o proyecto.' },
   { q: '¿Qué pasa si no encuentro exactamente lo que necesito?', a: 'Escríbenos por WhatsApp con los detalles de tu evento y armamos una propuesta a tu medida.' },
 ];
 
