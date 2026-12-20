@@ -1,29 +1,50 @@
 ---
-// Transición entre páginas tipo diafragma de cámara: el obturador se cierra hacia el punto cobre
-// del isotipo y se vuelve a abrir en la página nueva. Lo anima src/scripts/motion.ts.
+// Transición tipo diafragma de cámara: las láminas se cierran al salir de una página y se abren en la
+// siguiente, con el isotipo girando al centro mientras carga. Lo anima src/scripts/motion.ts.
+import Isotipo from './Isotipo.astro';
+
+// Láminas del diafragma, dibujadas cerradas (radio 0) para que el primer cuadro ya salga correcto.
+export const LAMINAS = 8;
+const lamina = (i: number, r: number, giro: number) => {
+  const a = ((i * 360) / LAMINAS + giro) * (Math.PI / 180);
+  const n = [Math.cos(a), Math.sin(a)];
+  const t = [-n[1], n[0]];
+  const p = (dn: number, dt: number) => `${(n[0] * dn + t[0] * dt).toFixed(2)},${(n[1] * dn + t[1] * dt).toFixed(2)}`;
+  return [p(r, -420), p(r, 420), p(900, 420), p(900, -420)].join(' ');
+};
 ---
 <div class="shutter" data-shutter aria-hidden="true">
-  <span class="shutter-dot"></span>
+  <svg class="shutter-iris" viewBox="-100 -100 200 200" preserveAspectRatio="xMidYMid slice">
+    {Array.from({ length: LAMINAS }, (_, i) => (
+      <polygon class="shutter-lamina" points={lamina(i, 0, 40)} data-lamina={i} />
+    ))}
+  </svg>
+  <div class="shutter-iso">
+    <Isotipo />
+  </div>
 </div>
 <script is:inline>
-  // Marca que hay animaciones (las fotos empiezan ocultas para revelarse) y evita parpadeos.
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
-  // Si venimos de una transición, el obturador empieza cerrado.
-  if (sessionStorage.getItem('au-shutter') === '1' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  // Al cargar cualquier página el diafragma empieza cerrado y se abre (salvo con movimiento reducido).
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('motion');
     document.documentElement.setAttribute('data-shutter-closed', '');
   }
 </script>
 
 <style is:global>
-  .shutter {
-    position: fixed; inset: 0; z-index: 200; pointer-events: none;
-    background: var(--negro);
-    clip-path: circle(0% at var(--sx, 50%) var(--sy, 50%));
-    display: grid; place-items: center;
-  }
-  html[data-shutter-closed] .shutter { clip-path: circle(150% at 50% 50%); }
-  .shutter-dot {
-    width: 18px; height: 18px; border-radius: 50%; background: var(--rojo);
-    transform: scale(0); box-shadow: 0 0 40px 8px rgba(230, 41, 31, 0.35);
-  }
+  .shutter { position: fixed; inset: 0; z-index: 200; pointer-events: none; visibility: hidden; display: grid; place-items: center; }
+  html[data-shutter-closed] .shutter { visibility: visible; animation: shutter-seguro 0s 3.5s forwards; }
+  /* Si el script no llegara a correr, el diafragma no se queda tapando la página */
+  @keyframes shutter-seguro { to { visibility: hidden; } }
+  .shutter-iris { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .shutter-lamina { fill: #111114; stroke: #2a2a31; stroke-width: 0.5; stroke-linejoin: round; }
+  .shutter-lamina:nth-child(even) { fill: #16161b; }
+  .shutter-iso { position: relative; width: 4.25rem; opacity: 0; }
+  html[data-shutter-closed] .shutter-iso { opacity: 1; }
+  .shutter-iso .isotipo { width: 100%; height: auto; }
+  /* El isotipo gira alrededor de su núcleo rojo */
+  .shutter-iso .iso-curve { transform-box: view-box; transform-origin: 413.5px 423px; animation: iso-gira 1.1s cubic-bezier(0.6, 0.1, 0.3, 0.9) infinite; }
+  .shutter-iso .iso-dot { animation: iso-late 1.1s ease-in-out infinite; }
+  @keyframes iso-gira { to { transform: rotate(360deg); } }
+  @keyframes iso-late { 50% { transform: scale(0.82); } }
 </style>

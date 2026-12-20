@@ -44,31 +44,59 @@ if (location.hash.length > 1) {
 const header = $('[data-header]');
 ScrollTrigger.create({ start: 40, onToggle: (self) => header?.toggleAttribute('data-scrolled', self.isActive) });
 
-/* ---------- Transición tipo obturador entre páginas ---------- */
+/* ---------- Transición tipo diafragma de cámara entre páginas ---------- */
+// Las láminas forman un octágono que se abre y se cierra girando, como el diafragma de un lente.
 const shutter = $('[data-shutter]');
-const dot = shutter ? $('.shutter-dot', shutter) : null;
-const KEY = 'au-shutter';
+const laminas = shutter ? $$<SVGPolygonElement>('[data-lamina]', shutter) : [];
+const iso = shutter ? $('.shutter-iso', shutter) : null;
+const iris = { r: 0, giro: 40 };
 
-function abrirObturador() {
-  if (!shutter) return;
-  const cerrado = document.documentElement.hasAttribute('data-shutter-closed');
-  sessionStorage.removeItem(KEY);
-  if (!cerrado || reduceMotion) { document.documentElement.removeAttribute('data-shutter-closed'); return; }
-  gsap.timeline({ onComplete: () => document.documentElement.removeAttribute('data-shutter-closed') })
-    .set(shutter, { clipPath: 'circle(150% at 50% 50%)' })
-    .fromTo(dot, { scale: 1 }, { scale: 0, duration: 0.35, ease: 'power2.in' }, 0.05)
-    .to(shutter, { clipPath: 'circle(0% at 50% 50%)', duration: 0.9, ease: 'expo.inOut' }, 0.1);
+// Radio con el que el octágono ya no tapa ninguna esquina de la pantalla (unidades del viewBox)
+const radioAbierto = () => {
+  const ar = Math.max(innerWidth, innerHeight) / Math.min(innerWidth, innerHeight);
+  return (100 * Math.hypot(1, ar)) / Math.cos(Math.PI / laminas.length || 1) + 8;
+};
+function pintarIris() {
+  const n = laminas.length;
+  laminas.forEach((el, i) => {
+    const a = ((i * 360) / n + iris.giro) * (Math.PI / 180);
+    const nx = Math.cos(a), ny = Math.sin(a), tx = -ny, ty = nx;
+    const p = (dn: number, dt: number) => `${(nx * dn + tx * dt).toFixed(2)},${(ny * dn + ty * dt).toFixed(2)}`;
+    el.setAttribute('points', [p(iris.r, -420), p(iris.r, 420), p(900, 420), p(900, -420)].join(' '));
+  });
 }
-abrirObturador();
+
+function abrirDiafragma() {
+  const html = document.documentElement;
+  if (!shutter || reduceMotion || !html.hasAttribute('data-shutter-closed')) { html.removeAttribute('data-shutter-closed'); return; }
+  const abierto = radioAbierto();
+  gsap.timeline({ delay: 0.25, onComplete: () => html.removeAttribute('data-shutter-closed') })
+    .to(iso, { scale: 0.6, opacity: 0, duration: 0.35, ease: 'power2.in' }, 0)
+    .to(iris, { r: abierto, giro: 0, duration: 1, ease: 'expo.inOut', onUpdate: pintarIris }, 0.1);
+}
+function cerrarDiafragma(alTerminar: () => void) {
+  if (!shutter) return alTerminar();
+  iris.r = radioAbierto(); iris.giro = 0; pintarIris();
+  document.documentElement.setAttribute('data-shutter-closed', '');
+  gsap.timeline({ onComplete: alTerminar })
+    .to(iris, { r: 0, giro: 40, duration: 0.7, ease: 'power3.inOut', onUpdate: pintarIris }, 0)
+    .fromTo(iso, { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: 'back.out(2)' }, 0.5);
+}
+
+// Espera a que la página tenga algo que mostrar (fuentes) antes de abrir, sin pasar de un límite
+Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 900))]).then(abrirDiafragma);
+
 window.addEventListener('pageshow', (e) => {
   if (!(e as PageTransitionEvent).persisted) return;
   // Al volver con "Atrás" el navegador restaura la página tal como quedó al salir:
-  // con el obturador cerrado y el scroll suave detenido. Se abre y se reactiva el scroll.
-  sessionStorage.removeItem(KEY);
-  document.documentElement.removeAttribute('data-shutter-closed');
-  if (shutter) gsap.set(shutter, { clipPath: 'circle(0% at 50% 50%)' });
+  // con el diafragma cerrado y el scroll suave detenido. Se abre y se reactiva el scroll.
   lenis?.start();
   ScrollTrigger.refresh();
+  if (reduceMotion) { document.documentElement.removeAttribute('data-shutter-closed'); return; }
+  document.documentElement.setAttribute('data-shutter-closed', '');
+  gsap.set(iso, { scale: 1, opacity: 1 });
+  iris.r = 0; iris.giro = 40; pintarIris();
+  abrirDiafragma();
 });
 
 document.addEventListener('click', (e) => {
@@ -80,13 +108,8 @@ document.addEventListener('click', (e) => {
   if (url.origin !== location.origin) return;
   if (url.pathname === location.pathname && url.hash) return; // ancla en la misma página
   e.preventDefault();
-  shutter.style.setProperty('--sx', `${e.clientX}px`);
-  shutter.style.setProperty('--sy', `${e.clientY}px`);
   lenis?.stop();
-  gsap.timeline({ onComplete: () => { sessionStorage.setItem(KEY, '1'); location.href = url.href; } })
-    .fromTo(shutter, { clipPath: `circle(0% at ${e.clientX}px ${e.clientY}px)` },
-      { clipPath: `circle(150% at ${e.clientX}px ${e.clientY}px)`, duration: 0.75, ease: 'expo.inOut' })
-    .fromTo(dot, { scale: 0 }, { scale: 1, duration: 0.4, ease: 'back.out(2)' }, 0.45);
+  cerrarDiafragma(() => { location.href = url.href; });
 });
 
 if (!reduceMotion) {
