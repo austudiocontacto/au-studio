@@ -94,6 +94,35 @@ const pasos = [
       </div>
     </section>
 
+    <!-- PANEL -->
+    <section class="section id-panel" aria-labelledby="panel-t">
+      <div class="wrap id-panel-grid">
+        <div class="id-panel-copy">
+          <h2 id="panel-t" class="h2" data-split>Tú lo controlas todo desde tu panel</h2>
+          <p class="lead" data-rise>Mandas invitaciones, ves confirmaciones al momento, acomodas mesas y registras llegadas con el QR.</p>
+        </div>
+        <div class="id-pantallas" aria-hidden="true">
+          <div class="id-pantalla id-pantalla--a reveal">
+            <img class="fade-img" src={img('panel-resumen')} alt="" width="1600" height="1000" loading="lazy" decoding="async" />
+          </div>
+          <div class="id-pantalla id-pantalla--b" data-speed="-10">
+            <img class="fade-img" src={img('panel-mesas')} alt="" width="1600" height="1000" loading="lazy" decoding="async" />
+          </div>
+        </div>
+        <ul class="id-funciones" role="list">
+            {funciones.map((f) => (
+              <li class="id-funcion" data-rise>
+                <Icono nombre={f.icono} class="id-funcion-icono" />
+                <div>
+                  <h3 class="id-funcion-t">{f.titulo}</h3>
+                  <p class="muted">{f.texto}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+      </div>
+    </section>
+
     <!-- RECORRIDO DEL INVITADO -->
     <section class="section id-recorrido" aria-labelledby="recorrido-t">
       <div class="wrap">
@@ -154,35 +183,6 @@ const pasos = [
             </li>
           ))}
         </ul>
-      </div>
-    </section>
-
-    <!-- PANEL -->
-    <section class="section id-panel" aria-labelledby="panel-t">
-      <div class="wrap id-panel-grid">
-        <div class="id-panel-copy">
-          <h2 id="panel-t" class="h2" data-split>Tú lo controlas todo desde tu panel</h2>
-          <p class="lead" data-rise>Mandas invitaciones, ves confirmaciones al momento, acomodas mesas y registras llegadas con el QR.</p>
-        </div>
-        <div class="id-pantallas" aria-hidden="true">
-          <div class="id-pantalla id-pantalla--a reveal">
-            <img class="fade-img" src={img('panel-resumen')} alt="" width="1600" height="1000" loading="lazy" decoding="async" />
-          </div>
-          <div class="id-pantalla id-pantalla--b" data-speed="-10">
-            <img class="fade-img" src={img('panel-mesas')} alt="" width="1600" height="1000" loading="lazy" decoding="async" />
-          </div>
-        </div>
-        <ul class="id-funciones" role="list">
-            {funciones.map((f) => (
-              <li class="id-funcion" data-rise>
-                <Icono nombre={f.icono} class="id-funcion-icono" />
-                <div>
-                  <h3 class="id-funcion-t">{f.titulo}</h3>
-                  <p class="muted">{f.texto}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
       </div>
     </section>
 
@@ -266,7 +266,7 @@ const pasos = [
   .id-head { display: grid; gap: 1rem; max-width: 46rem; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
 
   /* ---------- Recorrido ---------- */
-  .id-recorrido { background: var(--superficie); }
+  .id-demos { background: var(--superficie); }
   .id-rec-grid { display: grid; grid-template-columns: 0.9fr 1fr; gap: clamp(2rem, 6vw, 6rem); }
   .id-rec-sticky { position: sticky; top: 6.5rem; align-self: start; height: calc(100svh - 8rem); max-height: 46rem; display: grid; place-items: center; }
   .id-phone--rec { width: min(18rem, 100%); max-height: 100%; }
