@@ -1,6 +1,6 @@
 ---
 // Transición tipo diafragma de cámara: las láminas se cierran al salir de una página y se abren en la
-// siguiente, con el isotipo girando al centro mientras carga. Lo anima src/scripts/motion.ts.
+// siguiente, con el isotipo al centro, que aparece al cerrarse y se va al abrirse. Lo anima src/scripts/motion.ts.
 import Isotipo from './Isotipo.astro';
 
 // Láminas del diafragma, dibujadas cerradas (radio 0) para que el primer cuadro ya salga correcto.
@@ -42,9 +42,4 @@ const lamina = (i: number, r: number, giro: number) => {
   .shutter-iso { position: relative; width: 4.25rem; opacity: 0; }
   html[data-shutter-closed] .shutter-iso { opacity: 1; }
   .shutter-iso .isotipo { width: 100%; height: auto; }
-  /* El isotipo gira alrededor de su núcleo rojo */
-  .shutter-iso .iso-curve { transform-box: view-box; transform-origin: 413.5px 423px; animation: iso-gira 1.1s cubic-bezier(0.6, 0.1, 0.3, 0.9) infinite; }
-  .shutter-iso .iso-dot { animation: iso-late 1.1s ease-in-out infinite; }
-  @keyframes iso-gira { to { transform: rotate(360deg); } }
-  @keyframes iso-late { 50% { transform: scale(0.82); } }
 </style>
