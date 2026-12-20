@@ -8,7 +8,7 @@ import SiteFooter from '../components/SiteFooter.astro';
 import PageTransition from '../components/PageTransition.astro';
 import AlbumCard from '../components/AlbumCard.astro';
 import { albumes, categoriasAlbum, totalFotos, fotoUrl, albumUrl } from '../data/albumes';
-import { pilares, coberturas, contacto, faq, tiposEvento, procesoEventos, incluidoSiempre, complementos } from '../data/site';
+import { pilares, coberturas, contacto, faq, tiposEvento, procesoEventos, incluidoSiempre, complementos, redes } from '../data/site';
 
 const mxn = (n: number) => '$' + n.toLocaleString('es-MX');
 const desde = Math.min(...coberturas.map((c) => c.precio));
@@ -49,7 +49,7 @@ const jsonLd = {
       priceRange: `${mxn(desde)} MXN+`,
       ...(contacto.ciudad ? { areaServed: contacto.ciudad, address: { '@type': 'PostalAddress', addressLocality: 'Zapopan', addressRegion: 'Jalisco', addressCountry: 'MX' } } : {}),
       ...(contacto.correo ? { email: contacto.correo } : {}),
-      ...(contacto.instagram ? { sameAs: [contacto.instagram] } : {}),
+      sameAs: redes.map((r) => r.url),
       contactPoint: [
         { '@type': 'ContactPoint', telephone: `+${contacto.whatsapp}`, contactType: 'customer service', availableLanguage: 'es' },
         { '@type': 'ContactPoint', telephone: `+${contacto.telefono}`, contactType: 'sales', availableLanguage: 'es' },
@@ -309,10 +309,12 @@ const jsonLd = {
               <dt><Icono nombre="correo" />Correo</dt>
               <dd><a class="link" href={`mailto:${contacto.correo}`}>{contacto.correo}</a></dd>
             </div>
-            <div>
-              <dt><Icono nombre="instagram" />Instagram</dt>
-              <dd><a class="link" href={contacto.instagram} target="_blank" rel="noopener">{contacto.instagramVisible}</a></dd>
-            </div>
+            {redes.map((r) => (
+              <div>
+                <dt><Icono nombre={r.id} />{r.nombre}</dt>
+                <dd><a class="link" href={r.url} target="_blank" rel="noopener">{r.visible}</a></dd>
+              </div>
+            ))}
             <div>
               <dt><Icono nombre="ubicacion" />Ubicación</dt>
               <dd>{contacto.ciudad}</dd>

@@ -1,5 +1,6 @@
 ---
-import { contacto } from '../data/site';
+import { contacto, redes } from '../data/site';
+import Icono from './Icono.astro';
 interface Props { home?: boolean }
 const { home = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -11,6 +12,11 @@ const year = new Date().getFullYear();
     <div>
       <img src={`${base}/brand/imagotipo.png`} alt="AU Studio, Estudio Creativo & Digital" width="720" height="224" class="footer-logo" loading="lazy" />
       <p class="footer-tag">Ideas que se ven, se sienten y funcionan.</p>
+      <ul class="redes" aria-label="Redes sociales">
+        {redes.map((r) => (
+          <li><a href={r.url} target="_blank" rel="noopener" aria-label={`${r.nombre} de AU Studio`} title={r.nombre}><Icono nombre={r.id} /></a></li>
+        ))}
+      </ul>
     </div>
     <nav aria-label="Pie de página" class="footer-nav">
       <a href={`${base}/portafolio/`}>Portafolio</a>
@@ -22,7 +28,6 @@ const year = new Date().getFullYear();
       <a href={`https://wa.me/${contacto.whatsapp}`} target="_blank" rel="noopener">WhatsApp {contacto.whatsappVisible}</a>
       <a href={`tel:+${contacto.telefono}`}>Tel. {contacto.telefonoVisible}</a>
       <a href={`mailto:${contacto.correo}`}>{contacto.correo}</a>
-      <a href={contacto.instagram} target="_blank" rel="noopener">Instagram {contacto.instagramVisible}</a>
     </nav>
     <p class="muted footer-copy">© {year} AU Studio. Estudio Creativo &amp; Digital. {contacto.ciudad}. <a href={`${base}/aviso-de-privacidad/`}>Aviso de privacidad</a></p>
   </div>
@@ -36,6 +41,14 @@ const year = new Date().getFullYear();
   .footer-nav { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; justify-content: flex-end; }
   .footer-nav a { color: var(--texto-2); text-decoration: none; font-size: 0.9375rem; }
   .footer-nav a:hover { color: var(--blanco); }
+  .redes { list-style: none; margin: 1.5rem 0 0; padding: 0; display: flex; gap: 0.75rem; }
+  .redes a {
+    display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%;
+    border: 1px solid var(--line-strong); color: var(--blanco); --icono: 1.375rem;
+    transition: background-color .3s var(--ease), border-color .3s var(--ease), transform .3s var(--ease);
+  }
+  .redes a:hover { background: rgba(255, 255, 255, 0.06); border-color: var(--polvo); transform: translateY(-2px); }
+  .redes a:focus-visible { outline: 2px solid var(--polvo); outline-offset: 3px; }
   .footer-copy { grid-column: 1 / -1; font-size: 0.8125rem; padding-top: 2rem; border-top: 1px solid var(--line); }
   .footer-copy a { color: var(--texto-2); }
   @media (max-width: 680px) {

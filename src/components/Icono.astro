@@ -6,7 +6,7 @@ export type NombreIcono =
   | 'horas' | 'fotografo' | 'videografo' | 'fotos' | 'impresas' | 'video' | 'reel'
   | 'dron' | 'caballete' | 'sesion' | 'entrega'
   | 'conversacion' | 'propuesta' | 'fecha'
-  | 'telefono' | 'correo' | 'instagram' | 'ubicacion'
+  | 'telefono' | 'correo' | 'instagram' | 'tiktok' | 'facebook' | 'ubicacion'
   | 'invitacion' | 'qr' | 'subir';
 
 interface Props { nombre: NombreIcono; class?: string; titulo?: string }
@@ -48,6 +48,10 @@ const ICONOS: Record<NombreIcono, [string, [number, number, number]]> = {
   correo: ['M16.5 6H4.8c-.7 0-1.3.6-1.3 1.3v9.4c0 .7.6 1.3 1.3 1.3h14.4c.7 0 1.3-.6 1.3-1.3v-6.2 M3.8 7.2l8.2 6.1 3.6-2.7', [19.6, 6.4, 1.8]],
   // Instagram: cámara cuadrada; el núcleo ocupa el lugar del punto del visor
   instagram: ['M7.8 3.5h8.4c2.4 0 4.3 1.9 4.3 4.3v8.4c0 2.4-1.9 4.3-4.3 4.3H7.8c-2.4 0-4.3-1.9-4.3-4.3V7.8c0-2.4 1.9-4.3 4.3-4.3z M15.6 12a3.6 3.6 0 1 1-7.2 0 3.6 3.6 0 0 1 7.2 0z', [17, 7, 1.2]],
+  // TikTok: la nota musical de trazo abierto; el núcleo es la cabeza de la nota
+  tiktok: ['M13.6 3.5v11.4a4 4 0 1 1-4-4 M13.6 3.5c.5 2.8 2.4 4.6 5.4 4.9', [9.6, 14.9, 1.5]],
+  // Facebook: la "f" con el núcleo al final del travesaño
+  facebook: ['M15.6 3.8h-2c-2.2 0-3.7 1.5-3.7 3.7v13 M6.8 10.8h6.6', [16.4, 10.8, 1.4]],
   // Ubicación: marcador con el núcleo al centro
   // Invitación digital: celular con un sobre; el núcleo es el sello de lacre
   invitacion: ['M7.5 2.8h9c.8 0 1.5.7 1.5 1.5v15.4c0 .8-.7 1.5-1.5 1.5h-9c-.8 0-1.5-.7-1.5-1.5V4.3c0-.8.7-1.5 1.5-1.5z M8.6 8.6h6.8v6.6H8.6z M8.6 8.9l3.4 2.5 3.4-2.5', [12, 12.4, 1.4]],

@@ -10,9 +10,20 @@ export const contacto = {
   correo: 'austudio.contacto@gmail.com',
   instagram: 'https://www.instagram.com/austudio_gdl',
   instagramVisible: '@austudio_gdl',
+  tiktok: 'https://www.tiktok.com/@studio6898',
+  tiktokVisible: '@studio6898',
+  facebook: 'https://www.facebook.com/share/1CnkNUULTu/',
+  facebookVisible: 'AU Studio',
   ciudad: 'Zapopan, Jalisco',
   domicilio: 'Av. Jesús 1235, Col. Residencial Santa Margarita, C.P. 45138, Zapopan, Jalisco, México',
 };
+
+// Redes sociales, en el orden en que se muestran
+export const redes = [
+  { id: 'instagram', nombre: 'Instagram', url: contacto.instagram, visible: contacto.instagramVisible },
+  { id: 'tiktok', nombre: 'TikTok', url: contacto.tiktok, visible: contacto.tiktokVisible },
+  { id: 'facebook', nombre: 'Facebook', url: contacto.facebook, visible: contacto.facebookVisible },
+] as const;
 
 export type Ruta = {
   id: string;
