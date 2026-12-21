@@ -21,7 +21,8 @@ const actual = () => lista.find((g) => g.id === actualId)!;
 
 const selector = $<HTMLSelectElement>('[data-demo-guest]');
 const llenarSelector = () => {
-  selector.innerHTML = lista.map((g) => `<option value="${g.id}">${g.nombre}</option>`).join('');
+  // Se arma con nodos (no con HTML) para que un nombre escrito en el panel nunca se ejecute como código
+  selector.replaceChildren(...lista.map((g) => new Option(g.nombre, g.id)));
   selector.value = actualId;
 };
 selector.addEventListener('change', () => {

@@ -45,3 +45,6 @@ borradores/empresas/media/
 
 # Paquete para descargar
 invitaciones-digitales.zip
+
+# Ruta local de las fotos (no se publica)
+.albumes-origen

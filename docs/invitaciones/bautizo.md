@@ -59,7 +59,7 @@ Invitación de muestra de AU Studio para bautizos. Nombres, fechas e invitados s
 ## Cómo está construida (común a las tres invitaciones)
 
 ### Proyecto
-- Sitio Astro en `F:\WEBS\portafolio`, publicado en Cloudflare Pages (proyecto `au-studio`): https://au-studio.pages.dev
+- Sitio Astro (repositorio au-studio), publicado en Cloudflare Pages (proyecto `au-studio`): https://au-studio.pages.dev
 - Movimiento: GSAP 3 (ScrollTrigger, SplitText) y Lenis para el scroll suave. Todo respeta `prefers-reduced-motion`; con ese ajuste no hay parallax ni partículas.
 - Regla de la casa: toda web lleva parallax con GSAP + ScrollTrigger (`scrub`), animando solo `transform` y `opacity`.
 - Tipografías (paquetes @fontsource): Cormorant Garamond 400, 500 y 500 cursiva (textos), Pinyon Script (caligrafía de la boda), Great Vibes (caligrafía de XV y bautizo) y DM Sans (formularios y botones).

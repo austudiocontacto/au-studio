@@ -2,12 +2,12 @@
 // Uso:  node scripts/albumes.mjs            (procesa solo lo nuevo o cambiado)
 //       node scripts/albumes.mjs --force    (vuelve a procesar todo)
 //
-// Cómo se organiza la carpeta de origen (F:/IMPRESIONES 6X4):
+// Cómo se organiza la carpeta de origen (ruta en ALBUMES_ORIGEN):
 //   0 - XV AÑOS/<evento>      → categoría XV años
 //   1 - BAUTIZOS/<evento>     → Bautizos
 //   2 - BODAS/<evento>        → Bodas
 //   3 - FAMILIARES/<evento>   → Familiares
-//   Cualquier otra carpeta (4 - EXTRAS, 5 - LENCERIA…) NUNCA se publica.
+//   Cualquier otra carpeta NUNCA se publica.
 //
 // Cada carpeta de evento es un álbum. Los eventos nuevos se detectan solos: el título sale del
 // nombre de la carpeta (p. ej. "2 - BODAS/BODA ANA Y LUIS" → "Boda de Ana y Luis"). Para darle a
@@ -22,7 +22,10 @@ import path from 'node:path';
 import os from 'node:os';
 import sharp from 'sharp';
 
-const ORIGEN = process.env.ALBUMES_ORIGEN || 'F:/IMPRESIONES 6X4';
+// La ruta de las fotos se guarda fuera de git, en .albumes-origen (una línea con la ruta)
+const ORIGEN = process.env.ALBUMES_ORIGEN
+  || (fs.existsSync('.albumes-origen') ? fs.readFileSync('.albumes-origen', 'utf8').trim() : '');
+if (!ORIGEN) { console.error('Falta la ruta de las fotos: escríbela en .albumes-origen o en ALBUMES_ORIGEN.'); process.exit(1); }
 const SALIDA = path.resolve('public/albumes');
 const INDICE = path.resolve('src/data/albumes.json');
 const CACHE = path.resolve('.albumes-cache.json');
